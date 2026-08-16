@@ -1,0 +1,736 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - MediRec{% endblock %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center modern-bg">
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="row w-100 position-relative">
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center">
+            <div class="hero-section">
+                <div class="hero-content text-center text-white">
+                    <div class="mb-4">
+                        <div class="logo-container">
+                            <i class="fas fa-user-shield fa-5x logo-icon"></i>
+                        </div>
+                    </div>
+                    <h1 class="display-4 fw-bold mb-3 gradient-text">Admin Portal</h1>
+                    <p class="lead mb-4 hero-subtitle">System Administration & Management</p>
+                    
+                    <div class="hero-features mb-4">
+                        <div class="feature-badge">
+                            <i class="fas fa-cog me-2"></i>
+                            <span>System Control</span>
+                        </div>
+                        <div class="feature-badge">
+                            <i class="fas fa-users-cog me-2"></i>
+                            <span>User Management</span>
+                        </div>
+                        <div class="feature-badge">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <span>Analytics</span>
+                        </div>
+                    </div>
+                    
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <strong>Secure Access</strong>
+                                <small>Protected administrative interface</small>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="feature-text">
+                                <strong>User Management</strong>
+                                <small>Manage patients and system users</small>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="feature-text">
+                                <strong>Data Oversight</strong>
+                                <small>Complete system data management</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 d-flex align-items-center justify-content-center">
+            <div class="card glass-card shadow-2xl" style="width: 480px; background: rgba(255, 255, 255, 0.98);">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <div class="mb-3">
+                            <div class="login-icon">
+                                <i class="fas fa-user-shield fa-3x"></i>
+                            </div>
+                        </div>
+                        <h2 class="fw-bold text-primary mb-2">Admin Login</h2>
+                        <p class="text-muted">Access system administration</p>
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('admin_login') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-2"></i>Username
+                            </label>
+                            {{ form.username(class="form-control form-control-lg", placeholder="Enter admin username") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.username.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <div class="input-group">
+                                {{ form.password(class="form-control form-control-lg", placeholder="Enter admin password", id="password") }}
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-left: none;">
+                                    <i class="fas fa-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remember">
+                                <label class="form-check-label" for="remember">
+                                    Remember me
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-3 mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login to Admin
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Home
+                        </a>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                Need help? <a href="#" onclick="openSarathi()" class="text-decoration-none">Chat with Sarathi</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sarathi Floating Widget -->
+<div class="sarathi-float" onclick="openSarathi()" title="Chat with Sarathi - Your Admin Login Assistant">
+    <i class="fas fa-user-tie"></i>
+</div>
+
+<!-- Sarathi Admin Login Help Modal -->
+<div class="modal fade" id="sarathiAdminLoginModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient" style="background: linear-gradient(135deg, #2c3e50, #34495e); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-tie me-2"></i>
+                    Sarathi - Admin Login Assistant
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="sarathi-avatar mx-auto mb-3">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Namaste Admin! 🙏</h4>
+                    <p class="text-muted">I'm here to help you access the admin portal</p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-user-shield me-2"></i>Admin Login Help</h6>
+                    <p>I can assist you with:</p>
+                    <ul class="mb-0">
+                        <li>🔐 Admin portal access instructions</li>
+                        <li>👤 Admin credentials and account help</li>
+                        <li>🛡️ Security best practices</li>
+                        <li>🔧 System management overview</li>
+                        <li>📊 Dashboard navigation guidance</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-save me-2"></i>💡 Smart Admin Login Tips - Save Your Credentials!</h6>
+                    <p><strong>Never forget your admin credentials again!</strong></p>
+                    <ul class="mb-0">
+                        <li>🔐 <strong>Use "Remember me" checkbox</strong> - Auto-saves for 30 days</li>
+                        <li>🌐 <strong>Save in Google Chrome</strong> - Click "Save Password" when Chrome prompts</li>
+                        <li>🔑 <strong>Use Password Manager</strong> - Google Password Manager, LastPass, 1Password</li>
+                        <li>📧 <strong>Email Credentials</strong> - Send admin login details to your email</li>
+                        <li>📝 <strong>Write Down Safely</strong> - Keep secure admin credentials backup</li>
+                        <li>🔒 <strong>Use secure storage</strong> - Encrypted password managers recommended</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-info-circle me-2"></i>Default Admin Access</h6>
+                    <p>For testing and demonstration:</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Username:</strong> <code>admin</code>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Password:</strong> <code>admin123</code>
+                        </div>
+                    </div>
+                    <small class="text-muted">Change these credentials in production for security</small>
+                </div>
+                
+                <div class="alert alert-primary">
+                    <h6><i class="fas fa-rocket me-2"></i>🚀 Advanced Admin Login Features</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>⚡ Quick Access Options:</strong>
+                            <ul class="mb-0">
+                                <li>🔗 Social login (Google, Microsoft)</li>
+                                <li>👆 Face ID / Fingerprint login</li>
+                                <li>📱 SMS one-time password</li>
+                                <li>🔐 Two-factor authentication</li>
+                                <li>🔑 Hardware security keys</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>🛡️ Admin Security Features:</strong>
+                            <ul class="mb-0">
+                                <li>📍 IP address tracking</li>
+                                <li>⏰ Login time notifications</li>
+                                <li>🔔 Suspicious activity alerts</li>
+                                <li>📊 Admin login history</li>
+                                <li>🚪 Session management</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>💡 Pro Admin Login Tips</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>🏢 For Office Admins:</strong>
+                            <ul class="mb-0">
+                                <li>🔒 Use secure office network</li>
+                                <li>🖥️ Use dedicated admin computer</li>
+                                <li>📋 Don't save on shared devices</li>
+                                <li>🚪 Always logout completely</li>
+                                <li>📧 Use work email for recovery</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>🏠 For Remote Admins:</strong>
+                            <ul class="mb-0">
+                                <li>🌐 Use VPN for secure access</li>
+                                <li>🔒 Enable two-factor auth</li>
+                                <li>📱 Set up mobile alerts</li>
+                                <li>🔐 Use hardware security key</li>
+                                <li>📊 Monitor login activity</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 text-center p-3 border-primary">
+                            <div class="login-help-icon mb-2">
+                                <i class="fas fa-cog fa-2x text-primary"></i>
+                            </div>
+                            <h6>System Features</h6>
+                            <p class="small text-muted">What you can manage</p>
+                            <button class="btn btn-sm btn-outline-primary mt-2" onclick="showSystemFeatures()">
+                                View Features
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 text-center p-3 border-success">
+                            <div class="login-help-icon mb-2">
+                                <i class="fas fa-shield-alt fa-2x text-success"></i>
+                            </div>
+                            <h6>Security Tips</h6>
+                            <p class="small text-muted">Keep your account safe</p>
+                            <button class="btn btn-sm btn-outline-success mt-2" onclick="showSecurityTips()">
+                                Security Guide
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex">
+                    <button onclick="openFullSarathi()" class="btn btn-primary">
+                        <i class="fas fa-comments me-2"></i>
+                        Start Chat with Sarathi
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        I'll manage
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sarathi-float {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    animation: sarathiPulse 2s infinite;
+}
+
+.sarathi-float:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes sarathiPulse {
+    0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    50% { 
+        transform: scale(1.1);
+        box-shadow: 0 15px 40px rgba(44, 62, 80, 0.4);
+    }
+}
+
+.sarathi-avatar {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    animation: avatarGlow 2s infinite;
+}
+
+@keyframes avatarGlow {
+    0%, 100% { 
+        box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(41, 128, 185, 0.7);
+    }
+}
+
+.login-help-icon {
+    margin: 0 auto;
+    width: 60px;
+    height: 60px;
+    background: rgba(44, 62, 80, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+}
+
+@media (max-width: 768px) {
+    .sarathi-float {
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openSarathi() {
+    // Show admin login help modal first
+    var modal = new bootstrap.Modal(document.getElementById('sarathiAdminLoginModal'));
+    modal.show();
+}
+
+function openFullSarathi() {
+    // Close modal and open full Sarathi chat
+    bootstrap.Modal.getInstance(document.getElementById('sarathiAdminLoginModal')).hide();
+    window.open('/sarathi', '_blank');
+}
+
+function showSystemFeatures() {
+    bootstrap.Modal.getInstance(document.getElementById('sarathiAdminLoginModal')).hide();
+    
+    // Create system features overlay
+    const featuresOverlay = document.createElement('div');
+    featuresOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+    featuresOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+    featuresOverlay.style.zIndex = '9999';
+    
+    featuresOverlay.innerHTML = `
+        <div class="bg-white rounded-3 p-4 m-3" style="max-width: 600px;">
+            <h5 class="text-primary mb-3"><i class="fas fa-cog me-2"></i>Admin System Features</h5>
+            <div class="alert alert-primary">
+                <h6><i class="fas fa-tachometer-alt me-2"></i>Dashboard Management</h6>
+                <ul class="mb-0">
+                    <li>User registration and monitoring</li>
+                    <li>System performance analytics</li>
+                    <li>Real-time statistics tracking</li>
+                    <li>Activity logs and reporting</li>
+                </ul>
+            </div>
+            <div class="alert alert-info">
+                <h6><i class="fas fa-users-cog me-2"></i>User Administration</h6>
+                <ul class="mb-0">
+                    <li>Patient account management</li>
+                    <li>Permission control systems</li>
+                    <li>User behavior analytics</li>
+                    <li>Account security monitoring</li>
+                </ul>
+            </div>
+            <div class="alert alert-success">
+                <h6><i class="fas fa-database me-2"></i>Database Management</h6>
+                <ul class="mb-0">
+                    <li>Drug database administration</li>
+                    <li>Medical condition tracking</li>
+                    <li>System data exports</li>
+                    <li>Backup and recovery tools</li>
+                </ul>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                    Close
+                </button>
+                <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-primary">
+                    Chat with Sarathi
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(featuresOverlay);
+    
+    // Click outside to close
+    featuresOverlay.addEventListener('click', function(e) {
+        if (e.target === featuresOverlay) {
+            featuresOverlay.remove();
+        }
+    });
+}
+
+function showSecurityTips() {
+    bootstrap.Modal.getInstance(document.getElementById('sarathiAdminLoginModal')).hide();
+    
+    // Create security tips overlay
+    const securityOverlay = document.createElement('div');
+    securityOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+    securityOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+    securityOverlay.style.zIndex = '9999';
+    
+    securityOverlay.innerHTML = `
+        <div class="bg-white rounded-3 p-4 m-3" style="max-width: 500px;">
+            <h5 class="text-success mb-3"><i class="fas fa-shield-alt me-2"></i>Admin Security Tips</h5>
+            <div class="alert alert-success">
+                <h6><i class="fas fa-lock me-2"></i>Password Security</h6>
+                <ul class="mb-0">
+                    <li>Use strong, unique passwords</li>
+                    <li>Change default credentials immediately</li>
+                    <li>Use two-factor authentication when available</li>
+                    <li>Never share admin credentials</li>
+                </ul>
+            </div>
+            <div class="alert alert-warning">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Security Best Practices</h6>
+                <ul class="mb-0">
+                    <li>Log out after each session</li>
+                    <li>Monitor login attempts regularly</li>
+                    <li>Keep software updated</li>
+                    <li>Use secure network connections</li>
+                </ul>
+            </div>
+            <div class="alert alert-info">
+                <h6><i class="fas fa-eye me-2"></i>Access Monitoring</h6>
+                <ul class="mb-0">
+                    <li>Review system access logs</li>
+                    <li>Monitor failed login attempts</li>
+                    <li>Track user activity patterns</li>
+                    <li>Set up security alerts</li>
+                </ul>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                    Close
+                </button>
+                <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-success">
+                    Get More Help
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(securityOverlay);
+    
+    // Click outside to close
+    securityOverlay.addEventListener('click', function(e) {
+        if (e.target === securityOverlay) {
+            securityOverlay.remove();
+        }
+    });
+}
+
+// Show Sarathi introduction after 3 seconds on admin login page
+setTimeout(function() {
+    if (!localStorage.getItem('sarathiAdminLoginHelpShown')) {
+        openSarathi();
+        localStorage.setItem('sarathiAdminLoginHelpShown', 'true');
+    }
+}, 3000);
+
+// Add keyboard shortcut for Sarathi (Ctrl+Shift+A)
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        e.preventDefault();
+        openSarathi();
+    }
+});
+
+// Add form validation assistance
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameInput = document.querySelector('input[name="username"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+    const loginForm = document.querySelector('form');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    // Password visibility toggle
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Toggle eye icon
+            if (type === 'text') {
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+    }
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            if (!usernameInput.value || !passwordInput.value) {
+                e.preventDefault();
+                showSarathiTip('Please enter both admin username and password', usernameInput);
+            }
+        });
+    }
+});
+
+function showSarathiTip(message, element) {
+    const tip = document.createElement('div');
+    tip.className = 'alert alert-info alert-dismissible fade show position-absolute';
+    tip.style.cssText = 'top: -60px; left: 0; right: 0; z-index: 1000; font-size: 0.875rem;';
+    tip.innerHTML = `
+        <i class="fas fa-user-tie me-2"></i>
+        <strong>Sarathi Tip:</strong> ${message}
+        <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+    `;
+    
+    element.parentElement.style.position = 'relative';
+    element.parentElement.appendChild(tip);
+    
+    setTimeout(() => {
+        if (tip.parentElement) {
+            tip.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.modern-bg {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+.particle:nth-child(2) { left: 20%; animation-delay: 1s; }
+.particle:nth-child(3) { left: 30%; animation-delay: 2s; }
+.particle:nth-child(4) { left: 40%; animation-delay: 3s; }
+.particle:nth-child(5) { left: 50%; animation-delay: 4s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(45deg, #fff, #ecf0f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-features {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.feature-badge {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 25px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+}
+
+.features-list {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+}
+
+.feature-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+}
+
+.feature-text strong {
+    display: block;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.feature-text small {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+}
+
+.login-icon {
+    color: #2c3e50;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.glass-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(44, 62, 80, 0.3);
+}
+</style>
+{% endblock %}

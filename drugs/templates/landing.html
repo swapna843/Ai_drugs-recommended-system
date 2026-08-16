@@ -1,0 +1,1551 @@
+{% extends "base.html" %}
+
+{% block title %}MediRec - AI-Powered Drug Recommendation System{% endblock %}
+
+{% block content %}
+<style>
+/* Enhanced Landing Page Animations */
+.landing-container {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Fade In Animations */
+.animate-fade-in {
+    opacity: 0;
+    animation: fadeIn 1s ease-out forwards;
+}
+
+.animate-fade-in-delay {
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.3s forwards;
+}
+
+.animate-fade-in-delay-2 {
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.6s forwards;
+}
+
+.animate-fade-in-delay-3 {
+    opacity: 0;
+    animation: fadeIn 1s ease-out 0.9s forwards;
+}
+
+/* Slide Up Animations */
+.animate-slide-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: slideUp 1s ease-out forwards;
+}
+
+.animate-slide-up-delay {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: slideUp 1s ease-out 0.2s forwards;
+}
+
+/* Bounce In Animations */
+.animate-bounce-in {
+    opacity: 0;
+    transform: scale(0.8);
+    animation: bounceIn 1s ease-out 0.8s forwards;
+}
+
+.animate-bounce-in-delay {
+    opacity: 0;
+    transform: scale(0.8);
+    animation: bounceIn 1s ease-out 1s forwards;
+}
+
+/* Pulse Animation */
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Rotate Animation */
+.animate-rotate {
+    animation: rotate 2s ease-in-out infinite;
+}
+
+/* Gradient Animation */
+.animate-gradient {
+    background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+    background-size: 300% 300%;
+    animation: gradientShift 3s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Counter Animation */
+.animate-counter {
+    opacity: 0;
+    animation: fadeIn 1s ease-out forwards;
+}
+
+/* Floating Medical Icons */
+.floating-medical-icons {
+    position: relative;
+    width: 100%;
+    height: 400px;
+}
+
+.medical-icon {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: rgba(102, 126, 234, 0.1);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #667eea;
+    backdrop-filter: blur(10px);
+}
+
+.animate-float-1 {
+    animation: float1 6s ease-in-out infinite;
+    top: 20%;
+    left: 10%;
+}
+
+.animate-float-2 {
+    animation: float2 8s ease-in-out infinite;
+    top: 60%;
+    left: 20%;
+}
+
+.animate-float-3 {
+    animation: float3 7s ease-in-out infinite;
+    top: 40%;
+    right: 15%;
+}
+
+.animate-float-4 {
+    animation: float4 9s ease-in-out infinite;
+    top: 70%;
+    right: 25%;
+}
+
+.animate-float-5 {
+    animation: float5 5s ease-in-out infinite;
+    top: 10%;
+    right: 10%;
+}
+
+/* DNA Helix */
+.dna-helix {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 300px;
+}
+
+.helix-strand {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+}
+
+.helix-strand:first-child {
+    transform: rotateX(60deg);
+}
+
+.helix-strand:last-child {
+    transform: rotateX(60deg) rotateY(90deg);
+}
+
+.animate-spin-slow {
+    animation: spinSlow 20s linear infinite;
+}
+
+/* Pulse Circles */
+.pulse-circles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.pulse-circle {
+    position: absolute;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.animate-pulse-1 {
+    width: 100px;
+    height: 100px;
+    animation: pulseExpand 3s ease-out infinite;
+}
+
+.animate-pulse-2 {
+    width: 150px;
+    height: 150px;
+    animation: pulseExpand 3s ease-out infinite 1s;
+}
+
+.animate-pulse-3 {
+    width: 200px;
+    height: 200px;
+    animation: pulseExpand 3s ease-out infinite 2s;
+}
+
+/* Keyframes */
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes float1 {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    25% {
+        transform: translateY(-20px) translateX(10px);
+    }
+    50% {
+        transform: translateY(0px) translateX(20px);
+    }
+    75% {
+        transform: translateY(20px) translateX(10px);
+    }
+}
+
+@keyframes float2 {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    33% {
+        transform: translateY(-30px) translateX(-15px);
+    }
+    66% {
+        transform: translateY(20px) translateX(15px);
+    }
+}
+
+@keyframes float3 {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    50% {
+        transform: translateY(-25px) translateX(-20px);
+    }
+}
+
+@keyframes float4 {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    25% {
+        transform: translateY(15px) translateX(-25px);
+    }
+    75% {
+        transform: translateY(-15px) translateX(25px);
+    }
+}
+
+@keyframes float5 {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px);
+    }
+    50% {
+        transform: translateY(-35px) translateX(-10px);
+    }
+}
+
+@keyframes spinSlow {
+    from {
+        transform: translate(-50%, -50%) rotateX(60deg) rotateZ(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotateX(60deg) rotateZ(360deg);
+    }
+}
+
+@keyframes pulseExpand {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+/* Interactive Hover Effects */
+.btn-hero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.medical-icon:hover {
+    transform: scale(1.1);
+    background: rgba(102, 126, 234, 0.2);
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
+}
+
+/* Parallax Effect */
+.hero-section {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+</style>
+<div class="landing-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center min-vh-100">
+                <div class="col-lg-6">
+                    <div class="hero-content">
+                        <div class="hero-badge animate-fade-in">
+                            <i class="fas fa-award me-2 animate-pulse"></i>
+                            Trusted by Healthcare Professionals
+                        </div>
+                        <h1 class="hero-title animate-slide-up">
+                            <span class="gradient-text animate-gradient">MediRec</span>
+                            <br>Your AI-Powered Healthcare Companion
+                        </h1>
+                        <p class="hero-description animate-slide-up-delay">
+                            Experience the future of healthcare with our intelligent drug recommendation system. 
+                            Get personalized medication guidance, comprehensive drug information, and 
+                            secure medical data management all in one platform.
+                        </p>
+                        <div class="hero-stats">
+                            <div class="stat-item animate-fade-in-delay">
+                                <div class="stat-number animate-counter" data-target="10000">0</div>
+                                <div class="stat-label">Drugs Database</div>
+                            </div>
+                            <div class="stat-item animate-fade-in-delay-2">
+                                <div class="stat-number animate-counter" data-target="95">0</div>
+                                <div class="stat-label">Accuracy Rate</div>
+                            </div>
+                            <div class="stat-item animate-fade-in-delay-3">
+                                <div class="stat-number animate-counter" data-target="24">0</div>
+                                <div class="stat-label">7 Availability</div>
+                            </div>
+                        </div>
+                        <div class="hero-buttons">
+                            <a href="{{ url_for('patient_login') }}" class="btn btn-primary btn-hero animate-bounce-in">
+                                <i class="fas fa-user-injured me-2 animate-rotate"></i>Patient Portal
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-hero animate-bounce-in-delay">
+                                <i class="fas fa-user-shield me-2 animate-rotate"></i>Staff Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-visual">
+                        <div class="floating-medical-icons">
+                            <div class="medical-icon animate-float-1">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <div class="medical-icon animate-float-2">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div class="medical-icon animate-float-3">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <div class="medical-icon animate-float-4">
+                                <i class="fas fa-microscope"></i>
+                            </div>
+                            <div class="medical-icon animate-float-5">
+                                <i class="fas fa-prescription"></i>
+                            </div>
+                        </div>
+                        <div class="dna-helix animate-spin-slow">
+                            <div class="helix-strand"></div>
+                            <div class="helix-strand"></div>
+                        </div>
+                        <div class="pulse-circles">
+                            <div class="pulse-circle animate-pulse-1"></div>
+                            <div class="pulse-circle animate-pulse-2"></div>
+                            <div class="pulse-circle animate-pulse-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+                    <div class="hero-visual">
+                        <div class="floating-medical-icons">
+                            <div class="medical-icon floating-icon-1">💊</div>
+                            <div class="medical-icon floating-icon-2">🏥</div>
+                            <div class="medical-icon floating-icon-3">⚕️</div>
+                            <div class="medical-icon floating-icon-4">🩺</div>
+                            <div class="medical-icon floating-icon-5">💉</div>
+                            <div class="medical-icon floating-icon-6">🧬</div>
+                        </div>
+                        <div class="hero-graphic">
+                            <div class="pulse-circle"></div>
+                            <div class="pulse-ring"></div>
+                            <i class="fas fa-heartbeat hero-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose MediRec?</h2>
+                <p class="section-subtitle">Advanced healthcare technology at your fingertips</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="feature-title">AI-Powered Recommendations</h3>
+                        <p class="feature-description">
+                            Our advanced algorithms analyze your medical history and symptoms to provide 
+                            personalized drug recommendations tailored to your unique needs.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Secure & Private</h3>
+                        <p class="feature-description">
+                            Your medical data is protected with enterprise-grade security and encryption. 
+                            We prioritize your privacy and comply with healthcare data regulations.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <h3 class="feature-title">Comprehensive Database</h3>
+                        <p class="feature-description">
+                            Access detailed information on over 10,000 medications, including dosages, 
+                            side effects, interactions, and alternative treatments.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <h3 class="feature-title">Professional Support</h3>
+                        <p class="feature-description">
+                            Connect with healthcare professionals for expert advice and second opinions 
+                            on your treatment plans and medication choices.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Mobile Friendly</h3>
+                        <p class="feature-description">
+                            Access your medical information and drug recommendations anytime, anywhere 
+                            with our responsive mobile-optimized platform.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h3 class="feature-title">Medical History Tracking</h3>
+                        <p class="feature-description">
+                            Keep track of your complete medical history, medications, and treatment plans 
+                            in one secure, easy-to-access location.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Options Section -->
+    <section class="login-options-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Choose Your Portal</h2>
+                <p class="section-subtitle">Select the appropriate login for your role</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="portal-card patient-portal" id="patient-portal">
+                        <div class="portal-header">
+                            <div class="portal-icon">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <h3 class="portal-title">Patient Portal</h3>
+                        </div>
+                        <div class="portal-content">
+                            <ul class="portal-features">
+                                <li>Personalized drug recommendations</li>
+                                <li>Medical history management</li>
+                                <li>Medication reminders</li>
+                                <li>Doctor consultation booking</li>
+                                <li>Health tracking tools</li>
+                            </ul>
+                            <a href="/patient/login" class="btn btn-success btn-portal">
+                                <i class="fas fa-sign-in-alt me-2"></i>Patient Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="portal-card staff-portal" id="staff-portal">
+                        <div class="portal-header">
+                            <div class="portal-icon">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <h3 class="portal-title">Staff Portal</h3>
+                        </div>
+                        <div class="portal-content">
+                            <ul class="portal-features">
+                                <li>User management and permissions</li>
+                                <li>Drug database administration</li>
+                                <li>System analytics and reports</li>
+                                <li>Login monitoring and security</li>
+                                <li>Compliance and audit tools</li>
+                            </ul>
+                            <a href="/login" class="btn btn-primary btn-portal">
+                                <i class="fas fa-sign-in-alt me-2"></i>Staff Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="footer-brand">
+                        <i class="fas fa-pills me-2"></i>
+                        <strong>MediRec</strong>
+                    </div>
+                    <p class="footer-text">
+                        Your trusted AI-powered drug recommendation system for better healthcare decisions.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="footer-title">Quick Links</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('patient_login') }}">Patient Login</a></li>
+                        <li><a href="{{ url_for('login') }}">Staff Login</a></li>
+                        <li><a href="{{ url_for('patient_register') }}">Register</a></li>
+                        <li><a href="#">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="footer-title">Contact</h6>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-envelope me-2"></i>support@medirec.com</li>
+                        <li><i class="fas fa-phone me-2"></i>1-800-MEDIREC</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i>123 Healthcare Ave</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 MediRec. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+/* Landing Page Styles */
+.landing-container {
+    overflow-x: hidden;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    animation: slideInLeft 1s ease-out;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+
+.gradient-text {
+    background: linear-gradient(45deg, #fff, #90cdf4, #fff);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.hero-description {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    display: block;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn-hero {
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-hero:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Hero Visual */
+.hero-visual {
+    position: relative;
+    height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-medical-icons {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.medical-icon {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.3;
+    animation: float 15s infinite ease-in-out;
+}
+
+.floating-icon-1 { top: 10%; left: 10%; animation-delay: 0s; }
+.floating-icon-2 { top: 20%; left: 80%; animation-delay: 2s; }
+.floating-icon-3 { top: 40%; left: 20%; animation-delay: 4s; }
+.floating-icon-4 { top: 60%; left: 85%; animation-delay: 6s; }
+.floating-icon-5 { top: 75%; left: 30%; animation-delay: 8s; }
+.floating-icon-6 { top: 85%; left: 70%; animation-delay: 10s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+.hero-graphic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pulse-circle {
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    position: absolute;
+    animation: pulse 2s infinite;
+}
+
+.pulse-ring {
+    width: 200px;
+    height: 200px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    position: absolute;
+    animation: rotate 10s linear infinite;
+}
+
+.hero-icon {
+    font-size: 4rem;
+    color: white;
+    position: relative;
+    z-index: 2;
+    animation: heartbeat 2s infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.1); opacity: 0.5; }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    45% { transform: scale(0.95); }
+    65% { transform: scale(1.05); }
+}
+
+/* Features Section */
+.features-section {
+    padding: 100px 0;
+    background: #f8f9fa;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #2d3748;
+    margin-bottom: 15px;
+}
+
+.section-subtitle {
+    font-size: 1.2rem;
+    color: #718096;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 25px;
+    font-size: 2rem;
+    color: white;
+}
+
+.feature-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 15px;
+}
+
+.feature-description {
+    color: #718096;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* Enhanced Portal Headers with Colors */
+.portal-header {
+    padding: 40px 30px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+}
+
+.patient-portal .portal-header {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+}
+
+.staff-portal .portal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.portal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #48bb78 0%, #667eea 50%, #48bb78 100%);
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+}
+
+.patient-portal .portal-header::before {
+    background: linear-gradient(90deg, #38a169 0%, #48bb78 50%, #38a169 100%);
+}
+
+.staff-portal .portal-header::before {
+    background: linear-gradient(90deg, #764ba2 0%, #667eea 50%, #764ba2 100%);
+}
+
+@keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.portal-icon {
+    width: 90px;
+    height: 90px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 2.5rem;
+    color: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.portal-card:hover .portal-icon {
+    transform: translateY(-3px) rotate(5deg);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.portal-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.025em;
+    position: relative;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.portal-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 2px;
+}
+
+.patient-portal .portal-title::after {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.staff-portal .portal-title::after {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+/* Enhanced Portal Cards */
+.portal-card {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    height: 100%;
+    position: relative;
+}
+
+.portal-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(72, 187, 120, 0.02) 0%, rgba(102, 126, 234, 0.02) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.portal-card:hover::before {
+    opacity: 1;
+}
+
+.portal-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+    border-color: #cbd5e0;
+}
+
+/* Enhanced Portal Content */
+.portal-content {
+    padding: 35px 30px;
+    background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+}
+
+.portal-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 35px 0;
+}
+
+.portal-features li {
+    padding: 12px 0;
+    color: #4a5568;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    position: relative;
+    padding-left: 35px;
+}
+
+.portal-features li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.portal-features li::after {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.portal-features i {
+    color: #48bb78;
+    margin-right: 12px;
+    font-size: 1.1rem;
+}
+
+/* Enhanced Buttons */
+.btn-portal {
+    width: 100%;
+    padding: 18px 24px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 16px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    border: none;
+    letter-spacing: 0.025em;
+}
+
+.btn-portal::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-portal:hover::before {
+    left: 100%;
+}
+
+.btn-portal:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    color: white;
+}
+
+/* Footer */
+.landing-footer {
+    background: #2d3748;
+    color: white;
+    padding: 60px 0 20px;
+}
+
+.footer-brand {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.footer-text {
+    color: #a0aec0;
+    line-height: 1.6;
+}
+
+.footer-title {
+    color: white;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+}
+
+.footer-links a {
+    color: #a0aec0;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+    color: white;
+}
+
+.footer-bottom {
+    border-top: 1px solid #4a5568;
+    margin-top: 40px;
+    padding-top: 20px;
+    text-align: center;
+    color: #a0aec0;
+}
+
+/* Interactive Highlighter */
+.highlighter-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.highlighter {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.95);
+    border: 3px solid #48bb78;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(72, 187, 120, 0.6);
+    pointer-events: auto;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: highlighterPulse 2s infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    width: 280px;
+    height: 80px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none; /* Hidden by default */
+}
+
+@keyframes highlighterPulse {
+    0%, 100% { 
+        box-shadow: 0 0 30px rgba(72, 187, 120, 0.6);
+        border-color: #48bb78;
+    }
+    50% { 
+        box-shadow: 0 0 50px rgba(72, 187, 120, 0.8);
+        border-color: #38a169;
+    }
+}
+
+.highlighter-content {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    gap: 15px;
+}
+
+.highlighter-arrow {
+    font-size: 2rem;
+    color: #48bb78;
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.highlighter-text {
+    display: flex;
+    flex-direction: column;
+    color: #2d3748;
+}
+
+.highlighter-text strong {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 2px;
+}
+
+.highlighter-text span {
+    font-size: 0.9rem;
+    color: #718096;
+    font-weight: 500;
+}
+
+.highlighter:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 40px rgba(72, 187, 120, 0.8);
+}
+
+.highlighter.highlighting {
+    animation: highlighterGlow 0.5s ease-out;
+}
+
+@keyframes highlighterGlow {
+    0% { 
+        transform: scale(1);
+        box-shadow: 0 0 30px rgba(72, 187, 120, 0.6);
+    }
+    50% { 
+        transform: scale(1.05);
+        box-shadow: 0 0 60px rgba(72, 187, 120, 1);
+    }
+    100% { 
+        transform: scale(1);
+        box-shadow: 0 0 30px rgba(72, 187, 120, 0.6);
+    }
+}
+
+/* Highlighted portal card effect */
+.portal-card.highlighted {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(72, 187, 120, 0.3);
+    border: 3px solid #48bb78;
+    position: relative;
+    z-index: 10;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-stats {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .hero-buttons {
+        justify-content: center;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+    }
+    
+    .features-section,
+    .login-options-section {
+        padding: 60px 0;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize the page when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Add entrance animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe feature cards
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+    
+    // Observe portal cards
+    document.querySelectorAll('.portal-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+    
+    // Enhanced Interactive Features
+    
+    // Animated Counter
+    function animateCounter(element, target, duration = 2000) {
+        const start = 0;
+        const increment = target / (duration / 16);
+        let current = start;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            
+            // Format the number
+            if (target >= 1000) {
+                element.textContent = Math.floor(current).toLocaleString() + '+';
+            } else {
+                element.textContent = Math.floor(current) + '%';
+            }
+        }, 16);
+    }
+    
+    // Initialize counters when page loads
+    const counters = document.querySelectorAll('.animate-counter');
+    counters.forEach(counter => {
+        const target = parseInt(counter.dataset.target);
+        animateCounter(counter, target);
+    });
+    
+    // Parallax Mouse Movement
+    document.addEventListener('mousemove', (e) => {
+        const mouseX = e.clientX / window.innerWidth;
+        const mouseY = e.clientY / window.innerHeight;
+        
+        const floatingIcons = document.querySelectorAll('.medical-icon');
+        floatingIcons.forEach((icon, index) => {
+            const speed = (index + 1) * 10;
+            const x = (mouseX - 0.5) * speed;
+            const y = (mouseY - 0.5) * speed;
+            icon.style.transform = `translate(${x}px, ${y}px)`;
+        });
+    });
+    
+    // Interactive Button Effects
+    document.querySelectorAll('.btn-hero').forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) scale(1.05)';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+        
+        button.addEventListener('click', function(e) {
+            // Create ripple effect
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            this.appendChild(ripple);
+            
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
+    
+    // Medical Icon Interactions
+    document.querySelectorAll('.medical-icon').forEach(icon => {
+        icon.addEventListener('mouseenter', function() {
+            this.style.background = 'rgba(102, 126, 234, 0.3)';
+            this.style.borderColor = 'rgba(102, 126, 234, 0.6)';
+            this.style.transform = 'scale(1.2) rotate(10deg)';
+        });
+        
+        icon.addEventListener('mouseleave', function() {
+            this.style.background = 'rgba(102, 126, 234, 0.1)';
+            this.style.borderColor = 'rgba(102, 126, 234, 0.3)';
+            this.style.transform = 'scale(1) rotate(0deg)';
+        });
+    });
+    
+    // Particle Background Effect
+    function createParticle() {
+        const particle = document.createElement('div');
+        particle.style.position = 'fixed';
+        particle.style.width = '4px';
+        particle.style.height = '4px';
+        particle.style.background = 'rgba(102, 126, 234, 0.6)';
+        particle.style.borderRadius = '50%';
+        particle.style.pointerEvents = 'none';
+        particle.style.zIndex = '1';
+        
+        const startX = Math.random() * window.innerWidth;
+        const startY = window.innerHeight + 10;
+        
+        particle.style.left = startX + 'px';
+        particle.style.top = startY + 'px';
+        
+        document.body.appendChild(particle);
+        
+        const duration = 3000 + Math.random() * 2000;
+        const endX = startX + (Math.random() - 0.5) * 100;
+        const endY = -10;
+        
+        particle.animate([
+            { transform: `translate(0, 0) scale(1)`, opacity: 0.6 },
+            { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0.5)`, opacity: 0 }
+        ], {
+            duration: duration,
+            easing: 'ease-out'
+        }).onfinish = () => particle.remove();
+    }
+    
+    // Create particles periodically
+    setInterval(createParticle, 300);
+    
+    // Add ripple effect CSS
+    const style = document.createElement('style');
+    style.textContent = `
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        .btn-hero {
+            position: relative;
+            overflow: hidden;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Typing Effect for Hero Title
+    function typeWriter(element, text, speed = 100) {
+        let i = 0;
+        element.textContent = '';
+        
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                setTimeout(type, speed);
+            }
+        }
+        
+        type();
+    }
+    
+    // Initialize typing effect
+    const heroTitle = document.querySelector('.hero-title .gradient-text');
+    if (heroTitle) {
+        const text = heroTitle.textContent;
+        setTimeout(() => {
+            typeWriter(heroTitle, text, 150);
+        }, 500);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1875 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - MediRec{% endblock %}
+
+{% block head %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        --info-gradient: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        --warning-gradient: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        --danger-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+    
+    body {
+        background: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Main content layout */
+    .main-content {
+        padding: 1rem;
+        flex: 1;
+        max-width: 100%;
+        margin: 0 auto;
+        overflow-x: hidden;
+    }
+    
+    /* Content sections */
+    .content-section {
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        padding: 0;
+    }
+    
+    /* Compact stat cards */
+    .stat-card-sm {
+        background: white;
+        border-radius: 8px;
+        padding: 12px 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    /* Sarathi Chatbot Styles */
+    .chat-container {
+        height: 600px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+    
+    .chat-messages {
+        padding: 1rem;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+    
+    .message {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .bot-message {
+        justify-content: flex-start;
+    }
+    
+    .user-message {
+        justify-content: flex-end;
+    }
+    
+    .message-content {
+        display: flex;
+        align-items: flex-start;
+        max-width: 80%;
+    }
+    
+    .bot-message .message-content {
+        flex-direction: row;
+    }
+    
+    .user-message .message-content {
+        flex-direction: row-reverse;
+    }
+    
+    .bot-avatar, .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+    
+    .bot-avatar {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .user-avatar {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        margin-right: 0;
+        margin-left: 0.5rem;
+    }
+    
+    .message-text {
+        background: white;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        position: relative;
+    }
+    
+    .bot-message .message-text {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-top-left-radius: 0;
+    }
+    
+    .user-message .message-text {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border-top-right-radius: 0;
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .bot-message .message-time {
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .chat-input-container {
+        padding: 1rem;
+        background: white;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .quick-actions .btn {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .typing-indicator {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .typing-dots {
+        display: flex;
+        gap: 0.25rem;
+        margin-left: 0.5rem;
+    }
+    
+    .typing-dot {
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+    }
+    
+    .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    
+    @keyframes typing {
+        0%, 60%, 100% {
+            transform: translateY(0);
+        }
+        30% {
+            transform: translateY(-10px);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .chat-container {
+            height: 450px;
+        }
+        
+        .message-content {
+            max-width: 90%;
+        }
+        
+        .quick-actions {
+            justify-content: center;
+        }
+        
+        .quick-actions .btn {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.4rem;
+        }
+    }
+    
+    .stat-card-sm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card-sm h5 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .stat-card-sm h6 {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-card-sm small {
+        font-size: 0.7rem;
+        color: #adb5bd;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .d-flex.gap-2 {
+            flex-direction: column;
+            gap: 0.5rem !important;
+        }
+        
+        .input-group[style*="width: 250px"] {
+            width: 100% !important;
+        }
+        
+        .form-select[style*="width: 150px"] {
+            width: 100% !important;
+        }
+        
+        .stat-card-sm {
+            margin-bottom: 0.5rem;
+        }
+        
+        #allDrugsGrid {
+            max-height: calc(100vh - 280px) !important;
+        }
+        
+        .main-content {
+            padding: 0.5rem;
+        }
+        
+        .content-card {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            max-height: calc(100vh - 100px);
+        }
+        
+        .content-section {
+            max-height: calc(100vh - 100px);
+        }
+        
+        body {
+            font-size: 0.9rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .content-card {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            max-height: calc(100vh - 80px);
+        }
+        
+        .content-section {
+            max-height: calc(100vh - 80px);
+        }
+        
+        .main-content {
+            padding: 0.25rem;
+        }
+        
+        .stat-card-sm h5 {
+            font-size: 1.1rem;
+        }
+        
+        .stat-card-sm h6 {
+            font-size: 0.7rem;
+        }
+        
+        body {
+            font-size: 0.85rem;
+        }
+        
+        .top-nav {
+            padding: 0.5rem 0;
+        }
+        
+        .top-nav h5 {
+            font-size: 1rem;
+        }
+    }
+    
+    /* Scrollbar styling */
+    #allDrugsGrid::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    #allDrugsGrid::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    #allDrugsGrid::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 3px;
+    }
+    
+    #allDrugsGrid::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+    
+    /* Compact drug cards */
+    .medication-card {
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    
+    .medication-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        border-color: #dee2e6;
+    }
+    
+    .medication-card h6.small {
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+    
+    .medication-card .badge-sm {
+        font-size: 0.65rem;
+        padding: 0.2rem 0.4rem;
+    }
+    
+    .medication-card .btn-group-sm .btn {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.75rem;
+    }
+    
+    /* Responsive grid adjustments */
+    @media (max-width: 992px) {
+        .col-lg-4 {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .col-md-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        
+        .medication-card {
+            margin-bottom: 0.5rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .medication-card h6.small {
+            font-size: 0.8rem;
+        }
+        
+        .medication-card .badge-sm {
+            font-size: 0.6rem;
+            padding: 0.15rem 0.3rem;
+        }
+        
+        .medication-card .btn-group-sm .btn {
+            padding: 0.2rem 0.3rem;
+            font-size: 0.7rem;
+        }
+    }
+    
+    .top-nav {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 0;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+        position: relative;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .top-nav::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        animation: shimmer 3s ease-in-out infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    .nav-menu {
+        max-width: 100%;
+        margin: 0 auto;
+        overflow-x: hidden;
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 0.5rem;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .welcome-card {
+        background: var(--primary-gradient);
+        color: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+        height: 100%;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+        height: 100%;
+        cursor: pointer;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        border-color: #667eea;
+    }
+    
+    .content-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+        max-height: calc(100vh - 140px);
+        overflow-y: auto;
+    }
+    
+    .ai-form {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-primary-gradient {
+        background: var(--primary-gradient);
+        border: none;
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .ai-results {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .recommendation-card {
+        border-left: 4px solid #667eea;
+        transition: all 0.3s ease;
+    }
+    
+    .recommendation-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+    
+    .medication-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border-left: 4px solid #667eea;
+    }
+    
+    .medication-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .nav-menu .nav-item {
+        padding: 0.5rem 1rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+    
+    .nav-menu .nav-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: all 0.4s ease;
+        transform: skewX(-25deg);
+    }
+    
+    .nav-menu .nav-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .nav-menu .nav-item:hover::before {
+        left: 0;
+        transform: skewX(-25deg);
+    }
+    
+    .nav-menu .nav-item.active {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .nav-menu .nav-item.active::before {
+        left: 0;
+        transform: skewX(-25deg);
+    }
+    
+    .nav-menu .nav-item i {
+        font-size: 1rem;
+    }
+    
+    /* Sarathi Logo Styles */
+    .sarathi-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .sarathi-logo::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: all 0.6s ease;
+        transform: skewX(-25deg);
+    }
+    
+    .sarathi-logo:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 12px 40px rgba(102, 126, 234, 0.3);
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .sarathi-logo:hover::before {
+        left: 100%;
+        transform: skewX(-25deg);
+    }
+    
+    .sarathi-logo i {
+        font-size: 1.3rem;
+        color: #667eea;
+        text-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .sarathi-logo-text {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #667eea;
+        text-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    
+    .sarathi-logo:hover i {
+        transform: rotate(15deg) scale(1.1);
+        color: #764ba2;
+    }
+    
+    .sarathi-logo:hover .sarathi-logo-text {
+        transform: translateY(-1px);
+        color: #764ba2;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-3px) rotate(5deg); }
+    }
+    
+    .badge-prescription {
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+    }
+    
+    .rx-required {
+        background: #ff6b6b;
+        color: white;
+    }
+    
+    .otc-available {
+        background: #51cf66;
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .nav-menu {
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .nav-item {
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            padding: 1rem;
+        }
+    }
+    
+    /* Floating Sarathi Chatbot */
+    .sarathi-float {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        cursor: pointer;
+        z-index: 9999;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite;
+    }
+    
+    @media (max-width: 768px) {
+        .sarathi-float {
+            bottom: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+        }
+        
+        .sarathi-float i {
+            font-size: 1.2rem;
+        }
+    }
+    
+    .chatbot-container {
+        transition: all 0.3s ease;
+    }
+    
+    .chatbot-container.collapsed {
+        height: 60px;
+    }
+    
+    .chatbot-container.collapsed .chat-container,
+    .chatbot-container.collapsed .chat-input-container {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Top Navigation -->
+<nav class="top-nav">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-pills fa-2x me-3"></i>
+                <h5 class="mb-0">Health Portal</h5>
+            </div>
+            <div class="d-flex align-items-center">
+                <!-- Sarathi Logo -->
+                <div class="sarathi-logo me-3" onclick="showSection('sarathi-chat')" style="cursor: pointer;">
+                    <i class="fas fa-user-tie"></i>
+                    <span class="sarathi-logo-text">Sarathi</span>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#sarathi-chat" class="nav-item" onclick="showSection('sarathi-chat')">
+                    <i class="fas fa-robot"></i>
+                    <span>Sarathi Chat</span>
+                </a>
+                <a href="#ai-analysis" class="nav-item" onclick="showSection('ai-analysis')">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Analysis</span>
+                </a>
+                <a href="#browse-drugs" class="nav-item" onclick="showSection('browse-drugs')">
+                    <i class="fas fa-pills"></i>
+                    <span>Browse Drugs</span>
+                </a>
+                <a href="{{ url_for('patient_profile') }}" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="content-section">
+        <div class="welcome-card">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2">
+                        <i class="fas fa-heartbeat me-3"></i>Welcome back, {{ current_user.username }}!
+                    </h1>
+                    <p class="mb-0 opacity-75">Your Personal Health Dashboard</p>
+                    <div class="mt-2">
+                        <small class="opacity-75">
+                            <i class="fas fa-user me-2"></i>Patient Account
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <i class="fas fa-shield-alt fa-2x me-3"></i>
+                        <div>
+                            <h5 class="mb-0">Secure Access</h5>
+                            <small>Your health data is protected</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-pills fa-2x text-primary mb-3"></i>
+                    <h5 class="mb-2">10,000+</h5>
+                    <small class="text-muted">Medications Available</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-robot fa-2x text-success mb-3"></i>
+                    <h5 class="mb-2">AI Ready</h5>
+                    <small class="text-muted">Smart Analysis</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <i class="fas fa-shield-alt fa-2x text-info mb-3"></i>
+                    <h5 class="mb-2">Secure</h5>
+                    <small class="text-muted">Your Data is Safe</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6 mb-3">
+                <div class="action-card" onclick="showSection('ai-analysis')">
+                    <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                    <h6>AI Analysis</h6>
+                    <p class="text-muted">Get personalized recommendations</p>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="action-card" onclick="showSection('browse-drugs')">
+                    <i class="fas fa-pills fa-3x text-success mb-3"></i>
+                    <h6>Browse Drugs</h6>
+                    <p class="text-muted">Search medications by condition</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sarathi Chatbot Section -->
+    <div id="sarathi-chat" class="content-section" style="display: none;">
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot me-2"></i>
+                    Sarathi - Your Health Assistant
+                </h5>
+                <div>
+                    <span class="badge bg-success" id="chatStatus">Online</span>
+                    <button class="btn btn-sm btn-light ms-2" onclick="toggleChatbot()">
+                        <i class="fas fa-expand-alt" id="chatToggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-container chatbot-container" id="chatbotContainer">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <div class="bot-avatar">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="message-text">
+                                <strong>Sarathi:</strong> Hello {{ current_user.username }}! I'm your personal health assistant. How can I help you today?
+                                <div class="message-time">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Ask Sarathi about medications, health, or anything..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn btn-primary" type="button" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="quick-actions mt-2">
+                    <small class="text-muted">Quick actions:</small>
+                    <div class="d-flex gap-2 mt-1">
+                        <button class="btn btn-sm btn-outline-primary" onclick="quickChat('What medications are available for headache?')">
+                            <i class="fas fa-pills me-1"></i>Headache Meds
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="quickChat('Check my health score')">
+                            <i class="fas fa-heart me-1"></i>Health Score
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="quickChat('Book an appointment')">
+                            <i class="fas fa-calendar me-1"></i>Book Visit
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning" onclick="quickChat('Explain my test results')">
+                            <i class="fas fa-file-medical me-1"></i>Test Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Analysis Section -->
+    <div id="ai-analysis" class="content-section" style="display: none;">
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot me-2"></i>Intelligent AI Drug Recommender
+                </h5>
+                <div class="badge bg-success">Trained on 24,683+ Medications</div>
+            </div>
+            
+            <!-- AI Intelligence Features -->
+            <div class="alert alert-info mb-4">
+                <h6 class="alert-heading">
+                    <i class="fas fa-brain me-2"></i>AI Capabilities
+                </h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="mb-0 small">
+                            <li><strong>Disease Detection:</strong> 1,508 trained patterns</li>
+                            <li><strong>Drug Database:</strong> 10,000 + 14,683 medications</li>
+                            <li><strong>Symptom Analysis:</strong> 3,071 keyword mapping</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="mb-0 small">
+                            <li><strong>Confidence Scoring:</strong> Intelligent accuracy</li>
+                            <li><strong>Emergency Detection:</strong> Critical symptom warnings</li>
+                            <li><strong>Medical Knowledge:</strong> Professional-grade responses</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <form id="aiRecommenderForm" class="ai-form" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Quick Disease Selection - Moved to Top -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-star me-2"></i>Quick Disease Selection
+                    </label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('diabetes')">
+                            <i class="fas fa-tint me-1"></i>Diabetes
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('hypertension')">
+                            <i class="fas fa-heart-pulse me-1"></i>Hypertension
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('asthma')">
+                            <i class="fas fa-lungs me-1"></i>Asthma
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('migraine')">
+                            <i class="fas fa-head-side-virus me-1"></i>Migraine
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('arthritis')">
+                            <i class="fas fa-bone me-1"></i>Arthritis
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setHealthInput('covid-19')">
+                            <i class="fas fa-virus me-1"></i>COVID-19
+                        </button>
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-mouse-pointer me-1"></i>Click any disease for targeted drug recommendations
+                    </small>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="healthInput" class="form-label">
+                        <i class="fas fa-stethoscope me-2"></i>Enter Your Disease or Describe Your Symptoms
+                    </label>
+                    <textarea class="form-control" id="healthInput" rows="4" 
+                              placeholder="Examples:&#10;• Disease: diabetes, hypertension, asthma, migraine&#10;• Symptoms: thirsty, frequent urination, fatigue&#10;• Symptoms: headache, chest discomfort, shortness of breath&#10;• Symptoms: wheezing, cough, chest tightness&#10;&#10;You can enter either a specific disease name or describe your symptoms"></textarea>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>AI Doctor Intelligence:</strong> Enter your disease name for targeted recommendations, or describe symptoms for AI analysis. Our system uses 1,508 disease patterns and 10,000+ medications.
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="severity" class="form-label">
+                            <i class="fas fa-thermometer-half me-2"></i>Severity Level
+                        </label>
+                        <select class="form-select" id="severity" required>
+                            <option value="">Select severity...</option>
+                            <option value="mild">Mild - Minor symptoms, no impact on daily activities</option>
+                            <option value="moderate">Moderate - Noticeable symptoms, some impact on daily activities</option>
+                            <option value="severe">Severe - Major symptoms, significant impact on daily activities</option>
+                        </select>
+                        <small class="text-muted">
+                            <i class="fas fa-lightbulb me-1"></i>Severity affects AI confidence scoring
+                        </small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="duration" class="form-label">
+                            <i class="fas fa-clock me-2"></i>Duration
+                        </label>
+                        <select class="form-select" id="duration" required>
+                            <option value="">Select duration...</option>
+                            <option value="few_days">A few days</option>
+                            <option value="week">About a week</option>
+                            <option value="more_than_week">More than a week</option>
+                            <option value="weeks">Several weeks</option>
+                            <option value="months">Months</option>
+                        </select>
+                        <small class="text-muted">
+                            <i class="fas fa-lightbulb me-1"></i>Duration helps AI determine urgency
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-magic me-2"></i>Analyze with AI Doctor
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2" onclick="clearHealthInput()">
+                        <i class="fas fa-eraser me-1"></i>Clear
+                    </button>
+                </div>
+                
+                <!-- AI Results Display - Right Below Button -->
+                <div id="aiRecommendations" class="mt-4"></div>
+            </form>
+        </div>
+        
+        <!-- Loading State (hidden by default) -->
+        <div id="loadingState" class="content-section" style="display: none;">
+            <div class="content-card">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Analyzing...</span>
+                    </div>
+                <p class="mb-0">
+                    <i class="fas fa-brain me-2"></i>AI is analyzing your symptoms...
+                </p>
+                    <p class="mb-0">
+                        <i class="fas fa-brain me-2"></i>AI is analyzing your symptoms...
+                    </p>
+                </div>
+                
+                <div id="aiRecommendations"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Browse Drugs Section -->
+    <div id="browse-drugs" class="content-section" style="display: none;">
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    <i class="fas fa-pills me-2"></i>Browse All Medications
+                </h5>
+                <div class="d-flex gap-2">
+                    <div class="input-group input-group-sm" style="width: 250px;">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="drugSearchInput" placeholder="Search...">
+                    </div>
+                    <select class="form-select form-select-sm" id="sourceFilter" style="width: 150px;">
+                        <option value="all">All Sources</option>
+                        <option value="main_dataset">Main Dataset</option>
+                        <option value="final_csv">Clinical Dataset</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Compact Statistics -->
+            <div class="row mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card-sm text-center">
+                        <h6 class="mb-1 small">Total Drugs</h6>
+                        <h5 id="totalDrugsCount" class="mb-0">-</h5>
+                        <small class="text-muted">Combined</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card-sm text-center">
+                        <h6 class="mb-1 small">Main Dataset</h6>
+                        <h5 id="mainDatasetCount" class="mb-0">-</h5>
+                        <small class="text-muted">Detailed Info</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card-sm text-center">
+                        <h6 class="mb-1 small">Clinical Dataset</h6>
+                        <h5 id="finalCsvCount" class="mb-0">-</h5>
+                        <small class="text-muted">Disease-Drug Maps</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card-sm text-center">
+                        <h6 class="mb-1 small">Showing</h6>
+                        <h5 id="showingCount" class="mb-0">-</h5>
+                        <small class="text-muted">Current Results</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Drugs Grid -->
+            <div class="row" id="allDrugsGrid" style="max-height: calc(100vh - 280px); overflow-y: auto;">
+                <div class="col-12 text-center py-4">
+                    <div class="spinner-border text-info" role="status">
+                        <span class="visually-hidden">Loading all medications...</span>
+                    </div>
+                    <p class="text-muted mt-2">Loading comprehensive drug database...</p>
+                </div>
+            </div>
+            
+            <!-- Show More/Less Button -->
+            <div class="text-center mt-3" id="paginationControls" style="display: none;">
+                <button class="btn btn-sm btn-outline-primary" onclick="showMoreDrugs()">
+                    <i class="fas fa-chevron-down me-1"></i>Show More Drugs
+                </button>
+                <div class="mt-1">
+                    <small class="text-muted" id="paginationInfo">Showing 0 of 0 drugs</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Section navigation
+function showSection(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(section => {
+        section.style.display = 'none';
+    });
+    
+    // Remove active class from all nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Show selected section
+    document.getElementById(sectionId).style.display = 'block';
+    
+    // Add active class to selected nav item
+    document.querySelector(`[href="#${sectionId}"]`).classList.add('active');
+    
+    // Load data for specific sections
+    if (sectionId === 'browse-drugs') {
+        loadAllCombinedDrugs();
+    }
+}
+
+// Open Sarathi chat function for consistency
+function openSarathi() {
+    showSection('sarathi-chat');
+    // Focus on chat input after opening
+    setTimeout(() => {
+        const chatInput = document.getElementById('chatInput');
+        if (chatInput) {
+            chatInput.focus();
+        }
+    }, 300);
+}
+
+// Global variables for pagination
+let allCombinedDrugs = [];
+let filteredDrugs = [];
+let currentPage = 0;
+const drugsPerPage = 30;
+
+// Load all combined drugs from both datasets
+function loadAllCombinedDrugs() {
+    fetch('/api/all-combined-drugs')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            allCombinedDrugs = data.drugs;
+            filteredDrugs = [...allCombinedDrugs];
+            
+            // Update statistics
+            document.getElementById('totalDrugsCount').textContent = data.count;
+            document.getElementById('mainDatasetCount').textContent = data.main_dataset_count;
+            document.getElementById('finalCsvCount').textContent = data.final_csv_count;
+            document.getElementById('showingCount').textContent = data.count;
+            
+            // Setup search and filter
+            setupDrugSearch();
+            
+            // Display initial drugs
+            displayDrugsPage();
+        } else {
+            displayDrugsError('Error loading combined drugs database');
+        }
+    })
+    .catch(error => {
+        console.error('Error loading combined drugs:', error);
+        displayDrugsError('Error loading combined drugs database');
+    });
+}
+
+// Setup search and filter functionality
+function setupDrugSearch() {
+    const searchInput = document.getElementById('drugSearchInput');
+    const sourceFilter = document.getElementById('sourceFilter');
+    
+    searchInput.addEventListener('input', filterDrugs);
+    sourceFilter.addEventListener('change', filterDrugs);
+}
+
+// Filter drugs based on search and source
+function filterDrugs() {
+    const searchTerm = document.getElementById('drugSearchInput').value.toLowerCase();
+    const sourceFilter = document.getElementById('sourceFilter').value;
+    
+    filteredDrugs = allCombinedDrugs.filter(drug => {
+        const matchesSearch = drug.brand_name.toLowerCase().includes(searchTerm) || 
+                              drug.generic_name.toLowerCase().includes(searchTerm);
+        const matchesSource = sourceFilter === 'all' || drug.source === sourceFilter;
+        
+        return matchesSearch && matchesSource;
+    });
+    
+    currentPage = 0;
+    displayDrugsPage();
+}
+
+// Display drugs with pagination
+function displayDrugsPage() {
+    const container = document.getElementById('allDrugsGrid');
+    const startIndex = currentPage * drugsPerPage;
+    const endIndex = startIndex + drugsPerPage;
+    const drugsToShow = filteredDrugs.slice(startIndex, endIndex);
+    
+    // Update showing count
+    document.getElementById('showingCount').textContent = filteredDrugs.length;
+    
+    if (drugsToShow.length === 0) {
+        container.innerHTML = `
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">No drugs found matching your criteria.</p>
+            </div>
+        `;
+        document.getElementById('paginationControls').style.display = 'none';
+        return;
+    }
+    
+    let html = '';
+    drugsToShow.forEach(drug => {
+        const prescriptionClass = drug.requires_prescription === 'Yes' ? 'rx-required' : 'otc-available';
+        const prescriptionText = drug.requires_prescription === 'Yes' ? '📋 Rx' : '💊 OTC';
+        const sourceBadge = drug.source === 'main_dataset' ? 'bg-primary' : 'bg-success';
+        const sourceText = drug.source === 'main_dataset' ? 'Main' : 'Clinical';
+        
+        html += `
+            <div class="col-lg-4 col-md-6 mb-2">
+                <div class="medication-card">
+                    <div class="p-2">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h6 class="text-primary mb-0 small">${drug.brand_name}</h6>
+                            <span class="badge ${sourceBadge} badge-sm">${sourceText}</span>
+                        </div>
+                        <p class="text-muted small mb-1">${drug.generic_name}</p>
+                        <div class="row g-1 mb-1">
+                            <div class="col-6">
+                                <small><strong>Condition:</strong></small><br>
+                                <small class="text-muted">${drug.primary_condition}</small>
+                            </div>
+                            <div class="col-6">
+                                <small><strong>Form:</strong></small><br>
+                                <small class="text-muted">${drug.dosage_form}</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge ${prescriptionClass} badge-sm">${prescriptionText}</span>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-success" onclick="saveMedication('${drug.brand_name}')" title="Save">
+                                    <i class="fas fa-save"></i>
+                                </button>
+                                <button class="btn btn-outline-info" onclick="showDrugDetails('${drug.brand_name}')" title="Details">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+    
+    // Update pagination controls
+    updatePaginationControls();
+}
+
+// Update pagination controls
+function updatePaginationControls() {
+    const paginationControls = document.getElementById('paginationControls');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const showMoreButton = paginationControls.querySelector('button');
+    
+    const totalDrugs = filteredDrugs.length;
+    const currentEnd = Math.min((currentPage + 1) * drugsPerPage, totalDrugs);
+    const hasMore = currentEnd < totalDrugs;
+    
+    if (hasMore) {
+        showMoreButton.innerHTML = `<i class="fas fa-chevron-down me-2"></i>Show More Drugs`;
+        showMoreButton.onclick = showMoreDrugs;
+        paginationInfo.textContent = `Showing ${currentEnd} of ${totalDrugs} drugs`;
+        paginationControls.style.display = 'block';
+    } else if (currentPage > 0) {
+        showMoreButton.innerHTML = `<i class="fas fa-chevron-up me-2"></i>Show Less`;
+        showMoreButton.onclick = showLessDrugs;
+        paginationInfo.textContent = `Showing all ${totalDrugs} drugs`;
+        paginationControls.style.display = 'block';
+    } else {
+        paginationInfo.textContent = `Showing all ${totalDrugs} drugs`;
+        paginationControls.style.display = 'block';
+    }
+}
+
+// Show more drugs
+function showMoreDrugs() {
+    currentPage++;
+    displayDrugsPage();
+}
+
+// Show less drugs
+function showLessDrugs() {
+    currentPage = 0;
+    displayDrugsPage();
+}
+
+// AI Form submission
+document.getElementById('aiRecommenderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const healthInput = document.getElementById('healthInput').value.trim();
+    const severity = document.getElementById('severity').value;
+    const duration = document.getElementById('duration').value;
+    
+    if (!healthInput) {
+        alert('Please enter a disease name or describe your symptoms');
+        return;
+    }
+    
+    // Determine if it's a disease or symptoms
+    let disease = '';
+    let symptoms = '';
+    
+    // Check if input looks like a disease name (single words or common disease terms)
+    const diseaseKeywords = ['diabetes', 'hypertension', 'asthma', 'migraine', 'arthritis', 'covid', 'cancer', 'depression', 'anxiety'];
+    const inputWords = healthInput.toLowerCase().split(/\s+/);
+    
+    if (inputWords.length <= 3 || diseaseKeywords.some(keyword => healthInput.toLowerCase().includes(keyword))) {
+        // Likely a disease name
+        disease = healthInput;
+    } else {
+        // Likely symptoms description
+        symptoms = healthInput;
+    }
+    
+    // Show loading
+    showLoading();
+    
+    // Prepare data for API
+    const formData = {
+        'disease': disease,
+        'symptoms': symptoms,
+        'severity': severity,
+        'duration': duration
+    };
+    
+    console.log('🎯 Sending AI Doctor request:', formData);
+    
+    // Send to backend
+    fetch('/patient/ai-recommender', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        console.log('📊 AI Doctor Response:', data);
+        
+        if (data.success) {
+            displayResults(data.data);
+        } else {
+            showError(data.message);
+        }
+    })
+    .catch(error => {
+        hideLoading();
+        console.error('❌ Error:', error);
+        showError('An error occurred while analyzing. Please try again.');
+    });
+});
+
+function displayResults(data) {
+    console.log('🎯 Displaying AI Results:', data);
+    
+    // Handle both old and new data structures
+    const recommendations = data.drug_recommendations || data.recommendations || [];
+    const conditions = data.conditions || [];
+    const analysisType = data.analysis_type || 'symptom_based';
+    const primaryCondition = data.primary_condition || '';
+    const detailedAnalysis = data.detailed_analysis || {};
+    const confidenceScores = data.confidence_scores || {};
+    
+    let html = `
+        <div class="mb-4">
+            <h6 class="text-primary">
+                <i class="fas fa-robot me-2"></i>AI Doctor Analysis Results
+            </h6>
+            
+            <div class="mb-3">
+                <h6 class="text-muted mb-2">
+                    <i class="fas fa-stethoscope me-1"></i>
+                    ${analysisType === 'disease_based' ? 'Disease-Based Analysis' : 'Symptom-Based Analysis'}
+                </h6>
+                ${primaryCondition ? `<p class="mb-1"><strong>Primary Condition:</strong> <span class="badge bg-primary">${primaryCondition}</span></p>` : ''}
+                ${conditions.length > 0 ? `
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        ${conditions.map(c => `<span class="badge bg-info">${c}</span>`).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+    
+    // Add detailed analysis information
+    if (detailedAnalysis && Object.keys(detailedAnalysis).length > 0) {
+        Object.entries(detailedAnalysis).forEach(([condition, analysis]) => {
+            html += `
+                <div class="alert alert-success mb-4">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-notes-medical me-2"></i>${condition} - Treatment Plan
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Treatment Approach:</strong><br>${analysis.treatment_approach || 'Standard medical treatment'}</p>
+                            <p class="mb-2"><strong>Lifestyle Recommendations:</strong><br>${analysis.lifestyle_recommendations || 'Follow medical advice'}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Emergency Signs:</strong><br>${analysis.emergency_signs || 'Seek medical attention if symptoms worsen'}</p>
+                            <p class="mb-2"><strong>Confidence:</strong> ${analysis.confidence || 0}%</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    // Display drug recommendations - THE MAIN PART!
+    if (recommendations.length > 0) {
+        html += `
+            <div class="mb-4">
+                <h6 class="text-success mb-3">
+                    <i class="fas fa-pills me-2"></i>AI Doctor Recommended Medications (${recommendations.length})
+                </h6>
+                <div class="alert alert-info mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>AI Doctor Note:</strong> Based on your disease analysis, here are the most appropriate medications. Always consult your healthcare provider before starting any medication.
+                </div>
+                <div class="row">
+                    ${recommendations.map((med, index) => `
+                        <div class="col-md-6 mb-3">
+                            <div class="medication-card border-success">
+                                <div class="card-header bg-success text-white py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-capsules me-1"></i>${med.name || med.brand_name || 'AI Recommended Medication'}
+                                        </h6>
+                                        ${med.ml_confidence ? `<span class="badge bg-light text-dark">${med.ml_confidence}% Match</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="card-body p-3">
+                                    ${med.generic_name && med.generic_name !== med.name ? `<p class="text-muted small mb-2"><strong>Generic Name:</strong> ${med.generic_name}</p>` : ''}
+                                    ${med.dosage ? `<p class="mb-2"><strong>💊 Dosage:</strong> ${med.dosage}</p>` : ''}
+                                    ${med.form ? `<p class="mb-2"><strong>📋 Form:</strong> ${med.form}</p>` : ''}
+                                    ${med.frequency ? `<p class="mb-2"><strong>⏰ Frequency:</strong> ${med.frequency}</p>` : ''}
+                                    ${med.category ? `<p class="mb-2"><strong>🏷️ Category:</strong> ${med.category}</p>` : ''}
+                                    ${med.requires_prescription ? `<p class="mb-2"><strong>📝 Prescription:</strong> <span class="text-warning">${med.requires_prescription}</span></p>` : ''}
+                                    ${med.side_effects ? `<p class="mb-2"><strong>⚠️ Side Effects:</strong> <span class="text-warning">${med.side_effects}</span></p>` : ''}
+                                    ${med.interactions ? `<p class="mb-2"><strong>🔄 Interactions:</strong> <span class="text-danger">${med.interactions}</span></p>` : ''}
+                                    ${med.indications ? `<p class="mb-2"><strong>🎯 Uses:</strong> ${med.indications}</p>` : ''}
+                                    
+                                    <div class="d-flex gap-2 mt-3">
+                                        <button class="btn btn-sm btn-success" onclick="saveMedication('${med.name || med.brand_name || 'Medication'}')">
+                                            <i class="fas fa-save me-1"></i>Save medication
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="showDrugDetails('${med.name || med.brand_name || 'Medication'}')">
+                                            <i class="fas fa-info-circle me-1"></i>Full details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="alert alert-warning mb-4">
+                <h6 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>AI Doctor Analysis Complete
+                </h6>
+                <p class="mb-0">I've analyzed your condition, but couldn't find specific medication matches in our database. Please consult a healthcare professional for personalized recommendations.</p>
+            </div>
+        `;
+    }
+    
+    // Add medical disclaimer
+    html += `
+        <div class="alert alert-danger mb-4">
+            <h6 class="alert-heading">
+                <i class="fas fa-heartbeat me-2"></i>Important Medical Disclaimer
+            </h6>
+            <p class="mb-0">This AI system provides drug recommendations based on medical databases and is for informational purposes only. Always consult with a qualified healthcare provider before starting any medication. The AI is not a substitute for professional medical advice, diagnosis, or treatment.</p>
+        </div>
+    `;
+    
+    document.getElementById('aiRecommendations').innerHTML = html;
+}
+
+function displayError(message) {
+    document.getElementById('aiRecommendations').innerHTML = `
+        <div class="alert alert-danger">
+            <h6 class="alert-heading">
+                <i class="fas fa-exclamation-triangle me-2"></i>Error
+            </h6>
+            <p class="mb-0">${message}</p>
+        </div>
+    `;
+}
+
+function displayDrugsError(message) {
+    document.getElementById('allDrugsGrid').innerHTML = `
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            ${message}
+        </div>
+    `;
+}
+
+function saveMedication(medicationName) {
+    let savedMedications = JSON.parse(localStorage.getItem('savedMedications') || '[]');
+    
+    if (savedMedications.find(med => med.name === medicationName)) {
+        alert('This medication is already saved!');
+        return;
+    }
+    
+    const newMedication = {
+        name: medicationName,
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString()
+    };
+    
+    savedMedications.unshift(newMedication);
+    localStorage.setItem('savedMedications', JSON.stringify(savedMedications));
+    
+    alert('Medication saved successfully!');
+}
+
+function showDrugDetails(drugName) {
+    alert(`Detailed information for ${drugName} would be shown here in a full implementation.`);
+}
+
+// AI Helper Functions
+function setHealthInput(healthInput) {
+    document.getElementById('healthInput').value = healthInput;
+    // Auto-set moderate severity for quick selection
+    document.getElementById('severity').value = 'moderate';
+    // Auto-set few days duration
+    document.getElementById('duration').value = 'few_days';
+    
+    // Visual feedback
+    const inputElement = document.getElementById('healthInput');
+    inputElement.classList.add('border-success');
+    setTimeout(() => {
+        inputElement.classList.remove('border-success');
+    }, 1000);
+}
+
+function clearHealthInput() {
+    document.getElementById('healthInput').value = '';
+    document.getElementById('severity').value = '';
+    document.getElementById('duration').value = '';
+    
+    // Clear results
+    document.getElementById('aiRecommendations').innerHTML = '';
+    
+    // Visual feedback
+}
+
+// Sarathi Chatbot Functions
+let chatHistory = [];
+let isTyping = false;
+let chatExpanded = true;
+
+function toggleChatbot() {
+    const container = document.getElementById('chatbotContainer');
+    const icon = document.getElementById('chatToggleIcon');
+    const status = document.getElementById('chatStatus');
+    
+    chatExpanded = !chatExpanded;
+    
+    if (chatExpanded) {
+        container.classList.remove('collapsed');
+        icon.className = 'fas fa-expand-alt';
+        status.textContent = 'Online';
+        status.className = 'badge bg-success';
+    } else {
+        container.classList.add('collapsed');
+        icon.className = 'fas fa-compress-alt';
+        status.textContent = 'Minimized';
+        status.className = 'badge bg-warning';
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendChatMessage();
+    }
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (message === '' || isTyping) {
+        return;
+    }
+    
+    // Add user message to chat
+    addChatMessage(message, 'user');
+    input.value = '';
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Send to backend
+    fetch('/sarathi/ask', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            message: message,
+            role: 'patient',
+            sessionId: 'patient-session',
+            timestamp: new Date().toISOString()
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        hideTypingIndicator();
+        
+        if (data.success) {
+            addChatMessage(data.response, 'bot');
+        } else {
+            const errorMsg = data.error || data.message || 'Unknown error occurred';
+            addChatMessage(`Sorry, I encountered an error: ${errorMsg}`, 'bot');
+        }
+    })
+    .catch(error => {
+        hideTypingIndicator();
+        console.error('Chat error:', error);
+        let errorMsg = 'Connection error. Please try again.';
+        if (error.name === 'TypeError') {
+            errorMsg = 'Network error. Please check your connection.';
+        } else if (error.message) {
+            errorMsg = error.message;
+        }
+        addChatMessage(errorMsg, 'bot');
+    });
+}
+
+function quickChat(message) {
+    document.getElementById('chatInput').value = message;
+    sendChatMessage();
+}
+
+function addChatMessage(text, sender) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+    
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    if (sender === 'bot') {
+        messageDiv.innerHTML = `
+            <div class="message-content">
+                <div class="bot-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="message-text">
+                    <strong>Sarathi:</strong> ${text}
+                    <div class="message-time">${timestamp}</div>
+                </div>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="message-content">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="message-text">
+                    <strong>You:</strong> ${text}
+                    <div class="message-time">${timestamp}</div>
+                </div>
+            </div>
+        `;
+    }
+    
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Save to history
+    chatHistory.push({
+        text: text,
+        sender: sender,
+        timestamp: new Date().toISOString()
+    });
+}
+
+function showTypingIndicator() {
+    isTyping = true;
+    const messagesContainer = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot-message';
+    typingDiv.innerHTML = `
+        <div class="message-content">
+            <div class="bot-avatar">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="typing-indicator">
+                <span>Sarathi is typing</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+    `;
+    typingDiv.id = 'typingIndicator';
+    messagesContainer.appendChild(typingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    isTyping = false;
+    const typingIndicator = document.getElementById('typingIndicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Initialize chat
+document.addEventListener('DOMContentLoaded', function() {
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) {
+        chatInput.focus();
+        
+        // Add welcome message after a short delay
+        setTimeout(() => {
+            addChatMessage('Hello! I\'m Sarathi, your personal health assistant. I can help you with medications, health information, appointments, and more. How can I assist you today?', 'bot');
+        }, 1000);
+    }
+});
+</script>
+
+<!-- Floating Sarathi Chatbot -->
+<div class="sarathi-float" onclick="showSection('sarathi-chat')" title="Chat with Sarathi">
+    <i class="fas fa-user-tie"></i>
+</div>
+</body>
+</html>
+{% endblock %}

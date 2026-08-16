@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drug.brand_name }} - MediRec{% endblock %}
+
+{% block content %}
+<div class="patient-page">
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-primary">
+            <i class="fas fa-pills me-2"></i>Drug Details
+        </h1>
+        <div>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            <button class="btn btn-primary" onclick="printDrugInfo()">
+                <i class="fas fa-print me-2"></i>Print
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Drug Information -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-1">{{ drug.brand_name }}</h4>
+                            <p class="mb-0 opacity-75">{{ drug.generic_name }}</p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-light text-dark">{{ drug.drug_category }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Basic Information
+                            </h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="text-muted" width="40%">Drug ID:</td>
+                                    <td><strong>{{ drug.drug_id }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Brand Name:</td>
+                                    <td>{{ drug.brand_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Generic Name:</td>
+                                    <td>{{ drug.generic_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Category:</td>
+                                    <td>{{ drug.drug_category }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Manufacturer:</td>
+                                    <td>{{ drug.manufacturer }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Approval Status:</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if 'Approved' in drug.approval_status else 'warning' }}">
+                                            {{ drug.approval_status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-stethoscope me-2"></i>Medical Information
+                            </h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="text-muted" width="40%">Primary Condition:</td>
+                                    <td><strong>{{ drug.primary_condition }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Secondary Condition:</td>
+                                    <td>{{ drug.secondary_condition or 'N/A' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Dosage Form:</td>
+                                    <td>{{ drug.dosage_form }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Standard Dosage:</td>
+                                    <td>{{ drug.standard_dosage }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Route:</td>
+                                    <td>{{ drug.route_of_administration }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Frequency:</td>
+                                    <td>{{ drug.frequency }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Information -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-notes-medical me-2"></i>Detailed Information
+                            </h6>
+                            
+                            <div class="accordion" id="drugAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#dosageInfo">
+                                            <i class="fas fa-prescription me-2"></i>Dosage Information
+                                        </button>
+                                    </h2>
+                                    <div id="dosageInfo" class="accordion-collapse collapse show" data-bs-parent="#drugAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>Standard Dosage:</strong> {{ drug.standard_dosage }}</p>
+                                                    <p><strong>Max Daily Dose:</strong> {{ drug.max_daily_dose }} mg</p>
+                                                    <p><strong>Treatment Duration:</strong> {{ drug.treatment_duration }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Age Group:</strong> {{ drug.age_group }}</p>
+                                                    <p><strong>Frequency:</strong> {{ drug.frequency }}</p>
+                                                    <p><strong>Route of Administration:</strong> {{ drug.route_of_administration }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sideEffects">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>Side Effects
+                                        </button>
+                                    </h2>
+                                    <div id="sideEffects" class="accordion-collapse collapse" data-bs-parent="#drugAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ drug.side_effects or 'No side effects information available.' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#interactions">
+                                            <i class="fas fa-sync-alt me-2"></i>Drug Interactions
+                                        </button>
+                                    </h2>
+                                    <div id="interactions" class="accordion-collapse collapse" data-bs-parent="#drugAccordion">
+                                        <div class="accordion-body">
+                                            <p>{{ drug.drug_interactions or 'No drug interaction information available.' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#safety">
+                                            <i class="fas fa-shield-alt me-2"></i>Safety Information
+                                        </button>
+                                    </h2>
+                                    <div id="safety" class="accordion-collapse collapse" data-bs-parent="#drugAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>Pregnancy Category:</strong> {{ drug.pregnancy_category }}</p>
+                                                    <p><strong>Controlled Substance:</strong> {{ drug.controlled_substance }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Requires Prescription:</strong> 
+                                                        <span class="badge bg-{{ 'warning' if drug.requires_prescription == 'Yes' else 'success' }}">
+                                                            {{ drug.requires_prescription }}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4 mb-4">
+            <!-- Warning Box -->
+            <div class="card border-0 shadow-sm mb-4 bg-warning">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Important Notice
+                    </h6>
+                    <p class="card-text small">
+                        This information is for educational purposes only. Always consult with a qualified healthcare professional before starting any medication. Do not self-medicate based on this information.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="saveToFavorites()">
+                            <i class="fas fa-heart me-2"></i>Add to Favorites
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="shareDrug()">
+                            <i class="fas fa-share me-2"></i>Share Information
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="askDoctor()">
+                            <i class="fas fa-user-md me-2"></i>Ask a Doctor
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Drugs -->
+            {% if related_drugs %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-pills me-2"></i>Related Drugs
+                    </h6>
+                    <div class="list-group list-group-flush">
+                        {% for related in related_drugs %}
+                        <a href="{{ url_for('patient_drug_detail', drug_id=related.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ related.brand_name }}</h6>
+                                    <small class="text-muted">{{ related.generic_name }}</small>
+                                </div>
+                                <i class="fas fa-chevron-right text-muted"></i>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function printDrugInfo() {
+    window.print();
+}
+
+function saveToFavorites() {
+    // In a real application, this would save to user's favorites
+    alert('Drug added to favorites!');
+}
+
+function shareDrug() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ drug.brand_name }} - Drug Information',
+            text: 'Check out this drug information: {{ drug.brand_name }} ({{ drug.generic_name }})',
+            url: window.location.href
+        });
+    } else {
+        // Fallback - copy to clipboard
+        navigator.clipboard.writeText(window.location.href);
+        alert('Drug information link copied to clipboard!');
+    }
+}
+
+function askDoctor() {
+    alert('Please consult with your healthcare provider for medical advice.');
+}
+
+// Smooth scroll to sections
+document.querySelectorAll('.accordion-button').forEach(button => {
+    button.addEventListener('click', function() {
+        const target = this.getAttribute('data-bs-target');
+        setTimeout(() => {
+            document.querySelector(target).scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+    });
+});
+</script>
+</div>
+{% endblock %}

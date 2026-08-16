@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Search Drugs - MediRec{% endblock %}
+
+{% block content %}
+<div class="patient-page">
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-primary">
+            <i class="fas fa-search me-2"></i>Drug Search
+        </h1>
+        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card border-0 shadow-sm mb-4 fade-in search-form-card">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('patient_dashboard') }}">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label for="q" class="form-label">Search by Drug Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-pills"></i>
+                            </span>
+                            <input type="text" name="q" id="q" class="form-control" placeholder="Enter drug name to search..." value="{{ query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="condition" class="form-label">Filter by Condition</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-disease"></i>
+                            </span>
+                            <select name="condition" id="condition" class="form-select">
+                                <option value="">All Conditions ({{ drugs|length if drugs else 0 }})</option>
+                                {% for condition in conditions %}
+                                <option value="{{ condition.name }}" {% if selected_condition == condition.name %}selected{% endif %}>
+                                    {{ condition.name }} ({{ condition.count }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    {% if drugs %}
+        <div class="row mb-3">
+            <div class="col-12">
+                <h5>
+                    <i class="fas fa-list me-2"></i>Found {{ drugs|length }} Drugs
+                    {% if selected_condition %}
+                        for <span class="text-primary">{{ selected_condition }}</span>
+                    {% endif %}
+                </h5>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for drug in drugs %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm drug-card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">{{ drug.brand_name }}</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="drug-info mb-3">
+                            <p class="mb-2">
+                                <strong>Generic Name:</strong> {{ drug.generic_name }}
+                            </p>
+                            <p class="mb-2">
+                                <strong>Category:</strong> 
+                                <span class="badge bg-info">{{ drug.drug_category }}</span>
+                            </p>
+                            <p class="mb-2">
+                                <strong>Condition:</strong> {{ drug.primary_condition }}
+                            </p>
+                            <p class="mb-2">
+                                <strong>Dosage:</strong> {{ drug.standard_dosage }}
+                            </p>
+                            <p class="mb-2">
+                                <strong>Form:</strong> {{ drug.dosage_form }}
+                            </p>
+                        </div>
+                        
+                        <div class="drug-badges mb-3">
+                            {% if drug.requires_prescription == 'Yes' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-prescription me-1"></i>Prescription Required
+                                </span>
+                            {% endif %}
+                            {% if drug.controlled_substance != 'Not controlled' %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>Controlled Substance
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{{ url_for('patient_drug_detail', drug_id=drug.id) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-info-circle me-2"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No drugs found</h5>
+                <p class="text-muted">
+                    {% if query or selected_condition %}
+                        Try adjusting your search criteria or browse all conditions.
+                    {% else %}
+                        Enter a search term or select a condition to find relevant drugs.
+                    {% endif %}
+                </p>
+                {% if query or selected_condition %}
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary">
+                        <i class="fas fa-redo me-2"></i>Clear Search
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-body text-center py-4">
+                <div class="pill-animation mb-3">
+                    <div class="pill"></div>
+                    <div class="pill"></div>
+                    <div class="pill"></div>
+                </div>
+                <p class="mb-0">Searching drugs...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+    .drug-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .drug-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .drug-info p {
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+    
+    .pill-animation {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    
+    .pill {
+        width: 15px;
+        height: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+    
+    .pill:nth-child(1) {
+        animation-delay: -0.32s;
+    }
+    
+    .pill:nth-child(2) {
+        animation-delay: -0.16s;
+    }
+    
+    @keyframes bounce {
+        0%, 80%, 100% {
+            transform: scale(0);
+        }
+        40% {
+            transform: scale(1);
+        }
+    }
+    
+    .input-group-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Show loading when search is submitted
+document.querySelector('form').addEventListener('submit', function() {
+    const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    modal.show();
+    
+    // Hide modal after 3 seconds in case page doesn't load
+    setTimeout(() => {
+        modal.hide();
+    }, 3000);
+});
+
+// Auto-search functionality
+let searchTimeout;
+document.getElementById('q').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value;
+    
+    if (query.length > 2) {
+        searchTimeout = setTimeout(() => {
+            // In a real application, this would make an API call
+            console.log('Auto-searching for:', query);
+        }, 500);
+    }
+});
+
+// Condition filter change with better UX
+document.getElementById('condition').addEventListener('change', function() {
+    const selectedCondition = this.value;
+    const searchButton = document.querySelector('button[type="submit"]');
+    
+    // Show loading state
+    searchButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Filtering...';
+    searchButton.disabled = true;
+    
+    // Add visual feedback to the results area
+    const resultsContainer = document.querySelector('.row:has(.drug-card)');
+    if (resultsContainer) {
+        resultsContainer.style.opacity = '0.5';
+        resultsContainer.style.transition = 'opacity 0.3s ease';
+    }
+    
+    // Submit form with slight delay for visual feedback
+    setTimeout(() => {
+        document.querySelector('form').submit();
+    }, 300);
+});
+
+// Enhanced search with debouncing
+let searchTimeout;
+document.getElementById('q').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const query = this.value;
+    const conditionSelect = document.getElementById('condition');
+    
+    // Clear condition filter if user is typing in search
+    if (query.length > 0) {
+        conditionSelect.value = '';
+    }
+    
+    if (query.length > 2) {
+        searchTimeout = setTimeout(() => {
+            // Auto-submit search for better UX
+            document.querySelector('form').submit();
+        }, 800);
+    } else if (query.length === 0) {
+        // Clear search and reload
+        setTimeout(() => {
+            document.querySelector('form').submit();
+        }, 300);
+    }
+});
+
+// Add hover effects to drug cards
+document.addEventListener('DOMContentLoaded', function() {
+    const drugCards = document.querySelectorAll('.drug-card');
+    drugCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+            this.style.transition = 'all 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 0.125rem 0.25rem rgba(0,0,0,0.075)';
+        });
+    });
+    
+    // Highlight selected condition
+    const selectedCondition = '{{ selected_condition }}';
+    if (selectedCondition) {
+        const conditionSelect = document.getElementById('condition');
+        const selectedOption = conditionSelect.querySelector(`option[value="${selectedCondition}"]`);
+        if (selectedOption) {
+            conditionSelect.classList.add('border-success');
+            conditionSelect.classList.add('border-2');
+        }
+    }
+});
+</script>
+</div>
+{% endblock %}

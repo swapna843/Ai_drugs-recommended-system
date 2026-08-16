@@ -1,0 +1,638 @@
+{% extends "base.html" %}
+
+{% block title %}Register - MediRec{% endblock %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center modern-bg">
+    <!-- Floating particles -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="row w-100 position-relative">
+        <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center">
+            <div class="text-center text-white hero-section">
+                <div class="mb-4">
+                    <div class="logo-container">
+                        <i class="fas fa-user-plus fa-5x logo-icon"></i>
+                        <div class="logo-ring"></div>
+                    </div>
+                </div>
+                <h1 class="display-4 fw-bold mb-3 gradient-text">Join MediRec</h1>
+                <p class="lead mb-4">Create your account and start exploring AI-powered drug recommendations</p>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-user-shield me-2"></i>
+                        <span>Secure Authentication</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line me-2"></i>
+                        <span>Personalized Experience</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-mobile-alt me-2"></i>
+                        <span>Access Anywhere</span>
+                    </div>
+                </div>
+                <div class="mt-5">
+                    <div class="d-flex justify-content-center">
+                        <div class="pill-animation-enhanced">
+                            <div class="pill pill-1"></div>
+                            <div class="pill pill-2"></div>
+                            <div class="pill pill-3"></div>
+                        </div>
+                    </div>
+                    <p class="mt-3 small opacity-75">Join thousands of healthcare professionals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 d-flex align-items-center justify-content-center">
+            <div class="card glass-card shadow-2xl" style="width: 520px; background: rgba(255, 255, 255, 0.98); border: 1px solid rgba(102, 126, 234, 0.2);">
+                <div class="card-body p-4" style="position: relative; z-index: 10;">
+                    <div class="text-center mb-4">
+                        <div class="mb-3">
+                            <div class="register-icon">
+                                <i class="fas fa-user-plus fa-3x"></i>
+                            </div>
+                        </div>
+                        <h2 class="fw-bold text-primary mb-2" style="color: #2d3748; font-size: 28px;">Create Account</h2>
+                        <p class="text-muted" style="color: #718096; font-size: 16px;">Fill in your details to get started</p>
+                    </div>
+                    
+                    <form method="POST" class="modern-form" style="position: relative;">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-user me-2"></i>First Name
+                                </label>
+                                {{ form.first_name(class="form-control modern-input", placeholder="Enter your first name", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Enter your first name';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'name');", autocomplete="off") }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                        {% for error in form.first_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">Last Name</label>
+                                {{ form.last_name(class="form-control modern-input", placeholder="Enter your last name", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Enter your last name';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'name');", autocomplete="off") }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                        {% for error in form.last_name.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                <i class="fas fa-user me-2"></i>Username
+                            </label>
+                            {{ form.username(class="form-control modern-input", placeholder="Choose a unique username", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 16px !important; border-radius: 12px !important; font-weight: 500 !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Choose a unique username';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'username');", autocomplete="off") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                    {% for error in form.username.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                <i class="fas fa-envelope me-2"></i>Email Address
+                            </label>
+                            {{ form.email(class="form-control modern-input", placeholder="Enter your email address", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 16px !important; border-radius: 12px !important; font-weight: 500 !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Enter your email address';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'email');", autocomplete="off") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group-modern" style="position: relative !important;">
+                                    {{ form.password(class="form-control modern-input", placeholder="Create a strong password (min 6 chars)", id="password-input", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important; padding-right: 45px !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Create a strong password (min 6 chars)';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'new-password');", autocomplete="off") }}
+                                    <button type="button" class="password-toggle" onclick="togglePassword()" style="position: absolute !important; right: 14px !important; top: 50% !important; transform: translateY(-50%) !important; background: none !important; border: none !important; color: #667eea !important; cursor: pointer !important; font-size: 16px !important; z-index: 5 !important; padding: 4px !important;">
+                                        <i class="fas fa-eye" id="toggle-icon"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}
+                                    <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                        {% for error in form.password.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="confirm_password" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password
+                                </label>
+                                <div class="input-group-modern" style="position: relative !important;">
+                                    {{ form.confirm_password(class="form-control modern-input", placeholder="Confirm your password", id="confirm-password-input", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important; padding-right: 45px !important;", onfocus="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'off'); this.placeholder='';", onblur="this.placeholder='Confirm your password';", onclick="this.removeAttribute('autocomplete'); this.setAttribute('autocomplete', 'new-password');", autocomplete="off") }}
+                                    <button type="button" class="password-toggle" onclick="toggleConfirmPassword()" style="position: absolute !important; right: 14px !important; top: 50% !important; transform: translateY(-50%) !important; background: none !important; border: none !important; color: #667eea !important; cursor: pointer !important; font-size: 16px !important; z-index: 5 !important; padding: 4px !important;">
+                                        <i class="fas fa-eye" id="confirm-toggle-icon"></i>
+                                    </button>
+                                </div>
+                                {% if form.confirm_password.errors %}
+                                    <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                        {% for error in form.confirm_password.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="age" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-calendar me-2"></i>Age
+                                </label>
+                                {{ form.age(class="form-control modern-input", placeholder="Age", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important;") }}
+                                {% if form.age.errors %}
+                                    <div class="text-danger small mt-2" style="color: #e53e3e !important; font-size: 13px !important; font-weight: 500 !important;">
+                                        {% for error in form.age.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="gender" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-venus-mars me-2"></i>Gender
+                                </label>
+                                {{ form.gender(class="form-select modern-input", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important;") }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="role" class="form-label modern-label" style="display: block !important; font-weight: 700 !important; color: #2d3748 !important; margin-bottom: 8px !important; font-size: 14px !important;">
+                                    <i class="fas fa-user-tag me-2"></i>Register as
+                                </label>
+                                {{ form.role(class="form-select modern-input", style="background: rgba(255, 255, 255, 0.95) !important; border: 2px solid rgba(102, 126, 234, 0.3) !important; color: #2d3748 !important; padding: 12px 14px !important; border-radius: 12px !important; font-weight: 500 !important;") }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check modern-checkbox" style="display: flex !important; align-items: center !important; gap: 12px !important;">
+                                <input type="checkbox" class="form-check-input" id="terms" required style="width: 20px !important; height: 20px !important; border-radius: 6px !important; border: 2px solid #667eea !important; cursor: pointer !important; accent-color: #667eea !important;">
+                                <label class="form-check-label" for="terms" style="color: #4a5568 !important; font-weight: 500 !important; cursor: pointer !important; margin: 0 !important;">
+                                    I agree to the Terms of Service and Privacy Policy
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg modern-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; border: none !important; border-radius: 12px !important; padding: 14px !important; color: white !important; font-weight: 700 !important; font-size: 16px !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;">
+                                <span class="btn-text">
+                                    <i class="fas fa-user-plus me-2"></i>Create Account
+                                </span>
+                                <div class="btn-loader">
+                                    <div class="loader-pill"></div>
+                                    <div class="loader-pill"></div>
+                                    <div class="loader-pill"></div>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="mb-0 text-muted" style="color: #718096 !important; font-size: 15px !important;">
+                                Already have an account? 
+                                <a href="{{ url_for('login') }}" class="text-primary text-decoration-none fw-bold modern-link" style="color: #667eea !important; font-weight: 700 !important; text-decoration: none !important;">
+                                    Sign in here
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+    /* Modern Background */
+    .modern-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Floating Particles */
+    .particles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+
+    .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: float 15s infinite ease-in-out;
+    }
+
+    .particle:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+    .particle:nth-child(2) { top: 60%; left: 20%; animation-delay: 2s; }
+    .particle:nth-child(3) { top: 40%; left: 70%; animation-delay: 4s; }
+    .particle:nth-child(4) { top: 80%; left: 80%; animation-delay: 6s; }
+    .particle:nth-child(5) { top: 10%; left: 60%; animation-delay: 8s; }
+    .particle:nth-child(6) { top: 70%; left: 30%; animation-delay: 10s; }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Hero Section */
+    .hero-section {
+        animation: slideInLeft 1s ease-out;
+    }
+
+    .logo-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .logo-icon {
+        position: relative;
+        z-index: 2;
+        animation: pulse 2s infinite;
+    }
+
+    .logo-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 120px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: rotate 10s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .gradient-text {
+        background: linear-gradient(45deg, #fff, #f093fb, #fff);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradientShift 3s ease-in-out infinite;
+    }
+
+    @keyframes gradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    .features-list {
+        text-align: left;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .feature-item {
+        margin-bottom: 15px;
+        opacity: 0;
+        animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    .feature-item:nth-child(1) { animation-delay: 0.2s; }
+    .feature-item:nth-child(2) { animation-delay: 0.4s; }
+    .feature-item:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Enhanced Pill Animation */
+    .pill-animation-enhanced {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .pill {
+        width: 25px;
+        height: 50px;
+        border-radius: 25px;
+        animation: bounceEnhanced 2s infinite ease-in-out both;
+    }
+
+    .pill-1 {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        animation-delay: -0.4s;
+    }
+
+    .pill-2 {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        animation-delay: -0.2s;
+    }
+
+    .pill-3 {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        animation-delay: 0s;
+    }
+
+    @keyframes bounceEnhanced {
+        0%, 80%, 100% {
+            transform: scale(0) translateY(0);
+        }
+        40% {
+            transform: scale(1) translateY(-20px);
+        }
+    }
+
+    /* Glass Card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+        animation: slideInRight 1s ease-out;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Modern Form */
+    .modern-form {
+        animation: fadeIn 1s ease-out 0.5s both;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .register-icon {
+        color: #667eea;
+        animation: bounce 2s infinite;
+    }
+
+    .form-group-modern {
+        position: relative;
+    }
+
+    .modern-label {
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 8px;
+    }
+
+    .modern-input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        border-radius: 12px;
+        padding: 12px 16px;
+        color: #333;
+        transition: all 0.3s ease;
+    }
+
+    .modern-input:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .input-group-modern {
+        position: relative;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #667eea;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .password-toggle:hover {
+        color: #764ba2;
+    }
+
+    .modern-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modern-checkbox input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        border: 2px solid #667eea;
+        cursor: pointer;
+    }
+
+    /* Modern Button */
+    .modern-btn {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .modern-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-text {
+        transition: opacity 0.3s ease;
+    }
+
+    .btn-loader {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: none;
+        gap: 5px;
+    }
+
+    .btn-loader .loader-pill {
+        width: 6px;
+        height: 20px;
+        background: white;
+        border-radius: 3px;
+        animation: loaderBounce 1.4s infinite ease-in-out both;
+    }
+
+    .btn-loader .loader-pill:nth-child(1) { animation-delay: -0.32s; }
+    .btn-loader .loader-pill:nth-child(2) { animation-delay: -0.16s; }
+    .btn-loader .loader-pill:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes loaderBounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    .modern-btn.loading .btn-text {
+        opacity: 0;
+    }
+
+    .modern-btn.loading .btn-loader {
+        display: flex;
+    }
+
+    .modern-link {
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .modern-link::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+    }
+
+    .modern-link:hover::after {
+        width: 100%;
+    }
+
+    /* Shadow Classes */
+    .shadow-2xl {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .glass-card {
+            width: 95% !important;
+            margin: 0 auto;
+        }
+        
+        .hero-section {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password-input');
+    const toggleIcon = document.getElementById('toggle-icon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}
+
+function toggleConfirmPassword() {
+    const confirmPasswordInput = document.getElementById('confirm-password-input');
+    const toggleConfirmIcon = document.getElementById('toggle-confirm-icon');
+    
+    if (confirmPasswordInput.type === 'password') {
+        confirmPasswordInput.type = 'text';
+        toggleConfirmIcon.classList.remove('fa-eye');
+        toggleConfirmIcon.classList.add('fa-eye-slash');
+    } else {
+        confirmPasswordInput.type = 'password';
+        toggleConfirmIcon.classList.remove('fa-eye-slash');
+        toggleConfirmIcon.classList.add('fa-eye');
+    }
+}
+
+// Form submission with loading state
+document.querySelector('.modern-form').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('.modern-btn');
+    submitBtn.classList.add('loading');
+    
+    // Simulate loading (remove this in production)
+    setTimeout(() => {
+        submitBtn.classList.remove('loading');
+    }, 3000);
+});
+
+// Input focus effects
+document.querySelectorAll('.modern-input').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+    });
+    
+    input.addEventListener('blur', function() {
+        if (!this.value) {
+            this.parentElement.classList.remove('focused');
+        }
+    });
+});
+
+// Particle animation enhancement
+document.addEventListener('DOMContentLoaded', function() {
+    const particles = document.querySelectorAll('.particle');
+    particles.forEach((particle, index) => {
+        particle.style.animationDelay = `${index * 2}s`;
+    });
+});
+</script>
+{% endblock %}

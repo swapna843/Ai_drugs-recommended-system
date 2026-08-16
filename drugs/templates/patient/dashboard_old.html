@@ -1,0 +1,692 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Drug Recommender{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>AI Drug Recommender System
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Describe your symptoms or condition in natural language. Our AI will understand and recommend appropriate medications.
+                    </p>
+                    
+                    <form id="aiRecommenderForm" class="mb-4">
+                        <div class="mb-3">
+                            <label for="symptoms" class="form-label">
+                                <i class="fas fa-comments me-2"></i>Describe Your Symptoms
+                            </label>
+                            <textarea class="form-control" id="symptoms" rows="4" 
+                                      placeholder="e.g., I have headache, fever, and body pain..." required></textarea>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Be as specific as possible. Include duration, severity, and any triggers.
+                            </small>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="severity" class="form-label">
+                                    <i class="fas fa-thermometer-half me-2"></i>Severity
+                                </label>
+                                <select class="form-select" id="severity" required>
+                                    <option value="">Select severity...</option>
+                                    <option value="mild">Mild</option>
+                                    <option value="moderate">Moderate</option>
+                                    <option value="severe">Severe</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="duration" class="form-label">
+                                    <i class="fas fa-clock me-2"></i>Duration
+                                </label>
+                                <select class="form-select" id="duration" required>
+                                    <option value="">Select duration...</option>
+                                    <option value="hours">Few hours</option>
+                                    <option value="day">One day</option>
+                                    <option value="few_days">2-3 days</option>
+                                    <option value="week">About a week</option>
+                                    <option value="more_than_week">More than a week</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-magic me-2"></i>Analyze with AI
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- AI Results Section -->
+                    <div id="aiResults" class="ai-results" style="display: none;">
+                        <div class="ai-loading" id="aiLoading" style="display: none;">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary mb-3" role="status">
+                                    <span class="visually-hidden">Analyzing...</span>
+                                </div>
+                                <p class="mb-0">
+                                    <i class="fas fa-brain me-2"></i>AI is analyzing your symptoms...
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div id="aiRecommendations" class="ai-recommendations"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Searches
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="recent-searches" id="recentSearches">
+                        <p class="text-muted text-center">No recent searches</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bookmark me-2"></i>Saved Medications
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="saved-medications" id="savedMedications">
+                        <p class="text-muted text-center">No saved medications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Browse All Drugs Section -->
+    <div id="browseDrugs" class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-pills me-2"></i>Browse All Drugs by Condition
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="drugsByCondition">
+                            <div class="col-12 text-center py-4">
+                                <div class="spinner-border text-info" role="status">
+                                    <span class="visually-hidden">Loading drugs...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading all medications...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('aiRecommenderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const symptoms = document.getElementById('symptoms').value.trim();
+    const severity = document.getElementById('severity').value;
+    const duration = document.getElementById('duration').value;
+    
+    if (!symptoms) {
+        alert('Please describe your symptoms');
+        return;
+    }
+    
+    if (!severity || !duration) {
+        alert('Please select severity and duration');
+        return;
+    }
+    
+    // Show loading
+    document.getElementById('aiResults').style.display = 'block';
+    document.getElementById('aiLoading').style.display = 'block';
+    document.getElementById('aiRecommendations').innerHTML = '';
+    
+    // Send to backend
+    fetch('/patient/ai-recommender', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            'symptoms': symptoms,
+            'severity': severity,
+            'duration': duration
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('aiLoading').style.display = 'none';
+        
+        if (data.success) {
+            displayRecommendations(data);
+        } else {
+            document.getElementById('aiRecommendations').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    ${data.message}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        document.getElementById('aiLoading').style.display = 'none';
+        console.error('AI Recommender Error:', error);
+        
+        // Fallback to local analysis
+        analyzeSymptomsLocal(symptoms, severity, duration);
+    });
+});
+
+// Load all drugs by condition on page load
+document.addEventListener('DOMContentLoaded', function() {
+    displayRecentSearches();
+    displaySavedMedications();
+    loadAllDrugsByCondition();
+});
+
+function loadAllDrugsByCondition() {
+    fetch('/api/diseases')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayDrugsByCondition(data.conditions);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading conditions:', error);
+        document.getElementById('drugsByCondition').innerHTML = `
+            <div class="col-12 text-center py-4">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading drug data. Please refresh the page.
+                </div>
+            </div>
+        `;
+    });
+}
+
+function displayDrugsByCondition(conditions) {
+    const container = document.getElementById('drugsByCondition');
+    
+    let html = '';
+    
+    conditions.forEach(condition => {
+        html += `
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-stethoscope me-2"></i>${condition}
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="drugs-list" id="drugs-${condition.replace(/\\s+/g, '-')}">
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+    
+    // Load drugs for each condition
+    conditions.forEach(condition => {
+        loadDrugsForCondition(condition);
+    });
+}
+
+function loadDrugsForCondition(condition) {
+    fetch(`/api/drugs/${encodeURIComponent(condition)}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayDrugsList(condition, data.drugs);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading drugs for condition:', condition, error);
+        const container = document.getElementById(`drugs-${condition.replace(/\\s+/g, '-')}`);
+        container.innerHTML = `
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Error loading drugs for ${condition}
+            </div>
+        `;
+    });
+}
+
+function displayDrugsList(condition, drugs) {
+    const container = document.getElementById(`drugs-${condition.replace(/\\s+/g, '-')}`);
+    
+    if (drugs.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-3">
+                <p class="text-muted">No drugs found for ${condition}</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '<div class="row">';
+    
+    drugs.slice(0, 4).forEach(drug => {
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-primary mb-1">${drug.brand_name}</h6>
+                        <p class="text-muted small mb-2">${drug.generic_name}</p>
+                        <p class="mb-1"><small><strong>Form:</strong> ${drug.dosage_form}</small></p>
+                        <p class="mb-1"><small><strong>Dosage:</strong> ${drug.standard_dosage}</small></p>
+                        <p class="mb-1"><small><strong>Frequency:</strong> ${drug.frequency}</small></p>
+                        <span class="badge ${drug.requires_prescription === 'Yes' ? 'bg-danger' : 'bg-success'}">
+                            ${drug.requires_prescription === 'Yes' ? '📋 Prescription' : '💊 OTC'}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    
+    if (drugs.length > 4) {
+        html += `
+            <div class="text-center mt-2">
+                <small class="text-muted">Showing 4 of ${drugs.length} drugs for ${condition}</small>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+function analyzeSymptomsLocal(symptoms, severity, duration) {
+    const lowerSymptoms = symptoms.toLowerCase();
+    let recommendations = [];
+    let conditions = [];
+    let warnings = [];
+    
+    // Symptom pattern matching
+    if (lowerSymptoms.includes('headache') || lowerSymptoms.includes('head pain')) {
+        conditions.push('Headache');
+        recommendations.push({
+            name: 'Paracetamol (Acetaminophen)',
+            dosage: '500mg tablets',
+            usage: 'Take 1-2 tablets every 4-6 hours as needed',
+            caution: 'Do not exceed 4g in 24 hours'
+        });
+    }
+    
+    if (lowerSymptoms.includes('fever') || lowerSymptoms.includes('temperature')) {
+        conditions.push('Fever');
+        recommendations.push({
+            name: 'Paracetamol (Acetaminophen)',
+            dosage: '500mg tablets',
+            usage: 'Take 1-2 tablets every 4-6 hours for fever',
+            caution: 'Consult doctor if fever persists for more than 3 days'
+        });
+    }
+    
+    if (lowerSymptoms.includes('diabetes')) {
+        conditions.push('Diabetes');
+        warnings.push('⚠️ Diabetes symptoms detected. Please consult a healthcare provider for proper diagnosis.');
+    }
+    
+    // Severity-based warnings
+    if (severity === 'severe') {
+        warnings.push('⚠️ Severe symptoms detected. Please consult a doctor immediately.');
+    }
+    
+    // Duration-based warnings
+    if (duration === 'more_than_week') {
+        warnings.push('⚠️ Symptoms persisting for more than a week. Medical consultation recommended.');
+    }
+    
+    // Display results
+    displayRecommendations({
+        identified_conditions: conditions,
+        recommendations: recommendations,
+        warnings: warnings,
+        symptoms_analyzed: symptoms,
+        condition_info: ''
+    });
+}
+
+function displayRecommendations(data) {
+    const conditions = data.identified_conditions || [];
+    const recommendations = data.recommendations || [];
+    const warnings = data.warnings || [];
+    const symptoms = data.symptoms_analyzed || '';
+    const conditionInfo = data.condition_info || '';
+    
+    // Save to recent searches
+    saveToRecentSearches(symptoms, conditions);
+    
+    let html = `
+        <div class="ai-analysis-header mb-4">
+            <h6 class="text-primary">
+                <i class="fas fa-brain me-2"></i>AI Analysis Results
+            </h6>
+            
+            <div class="mb-3">
+                <h6 class="text-muted mb-2">Identified Conditions:</h6>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    ${conditions.map(c => `<span class="badge bg-primary fs-6">${c}</span>`).join('')}
+                </div>
+            </div>
+            
+            ${conditionInfo ? `
+                <div class="alert alert-info mb-3">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Condition Information
+                    </h6>
+                    <p class="mb-0">${conditionInfo}</p>
+                </div>
+            ` : ''}
+    `;
+    
+    if (warnings.length > 0) {
+        html += `
+            <div class="alert alert-warning mb-4">
+                <h6 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Important Medical Notes
+                </h6>
+                ${warnings.map(w => `<p class="mb-2">${w}</p>`).join('')}
+            </div>
+        `;
+    }
+    
+    if (recommendations.length > 0) {
+        html += `
+            <div class="mb-4">
+                <h6 class="text-muted mb-3">Recommended Medications (${recommendations.length}):</h6>
+                <div class="row">
+                    ${recommendations.map((med, index) => `
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-0 shadow-sm recommendation-card">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary mb-2">${med.name}</h6>
+                                    <p class="mb-2"><strong>Dosage:</strong> ${med.dosage || 'N/A'}</p>
+                                    <p class="mb-2"><strong>Usage:</strong> ${med.usage || 'N/A'}</p>
+                                    <div class="d-flex gap-2 mt-2">
+                                        <button class="btn btn-sm btn-outline-success" onclick="saveMedication('${med.name}', '${med.condition || 'N/A'}')">
+                                            <i class="fas fa-save me-1"></i>Save
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="showDrugDetails('${med.name}')">
+                                            <i class="fas fa-info-circle me-1"></i>Details
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    html += `
+        <div class="alert alert-info">
+            <h6 class="alert-heading">
+                <i class="fas fa-info-circle me-2"></i>Medical Disclaimer
+            </h6>
+            <p class="mb-0">This AI recommendation is for informational purposes only. Please consult a healthcare professional before taking any medication.</p>
+        </div>
+    `;
+    
+    document.getElementById('aiRecommendations').innerHTML = html;
+}
+
+// Save to recent searches
+function saveToRecentSearches(symptoms, conditions) {
+    let recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    
+    // Add new search
+    const newSearch = {
+        symptoms: symptoms,
+        conditions: conditions,
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString()
+    };
+    
+    // Remove duplicates and add to beginning
+    recentSearches = recentSearches.filter(search => search.symptoms !== symptoms);
+    recentSearches.unshift(newSearch);
+    
+    // Keep only last 10 searches
+    recentSearches = recentSearches.slice(0, 10);
+    
+    // Save to localStorage
+    localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+    
+    // Update display
+    displayRecentSearches();
+}
+
+// Display recent searches
+function displayRecentSearches() {
+    const recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    const container = document.getElementById('recentSearches');
+    
+    if (recentSearches.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No recent searches</p>';
+        return;
+    }
+    
+    let html = '';
+    recentSearches.forEach(search => {
+        html += `
+            <div class="recent-search-item" onclick="loadSearch('${search.symptoms}')">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <small class="text-muted">${search.date}</small>
+                        <p class="mb-1">${search.symptoms.substring(0, 50)}${search.symptoms.length > 50 ? '...' : ''}</p>
+                        <div class="d-flex flex-wrap gap-1">
+                            ${search.conditions.map(c => `<span class="badge bg-secondary">${c}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeSearch(event, '${search.symptoms}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Load previous search
+function loadSearch(symptoms) {
+    document.getElementById('symptoms').value = symptoms;
+    document.getElementById('symptoms').focus();
+}
+
+// Remove search from recent
+function removeSearch(event, symptoms) {
+    event.stopPropagation();
+    
+    let recentSearches = JSON.parse(localStorage.getItem('recentSearches') || '[]');
+    recentSearches = recentSearches.filter(search => search.symptoms !== symptoms);
+    localStorage.setItem('recentSearches', JSON.stringify(recentSearches));
+    
+    displayRecentSearches();
+}
+
+// Save medication
+function saveMedication(medicationName, condition) {
+    let savedMedications = JSON.parse(localStorage.getItem('savedMedications') || '[]');
+    
+    // Check if already saved
+    if (savedMedications.find(med => med.name === medicationName)) {
+        alert('This medication is already saved!');
+        return;
+    }
+    
+    // Add new medication
+    const newMedication = {
+        name: medicationName,
+        condition: condition,
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString()
+    };
+    
+    savedMedications.unshift(newMedication);
+    localStorage.setItem('savedMedications', JSON.stringify(savedMedications));
+    
+    // Update display
+    displaySavedMedications();
+    
+    // Show success message
+    alert('Medication saved successfully!');
+}
+
+// Display saved medications
+function displaySavedMedications() {
+    const savedMedications = JSON.parse(localStorage.getItem('savedMedications') || '[]');
+    const container = document.getElementById('savedMedications');
+    
+    if (savedMedications.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No saved medications</p>';
+        return;
+    }
+    
+    let html = '';
+    savedMedications.forEach(med => {
+        html += `
+            <div class="saved-medication-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">${med.name}</h6>
+                        <small class="text-muted">For: ${med.condition}</small>
+                        <div class="mt-1">
+                            <small class="text-muted">${med.date}</small>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-info" onclick="showDrugDetails('${med.name}')">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeMedication('${med.name}')" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Remove saved medication
+function removeMedication(medicationName) {
+    if (confirm('Are you sure you want to remove this saved medication?')) {
+        let savedMedications = JSON.parse(localStorage.getItem('savedMedications') || '[]');
+        savedMedications = savedMedications.filter(med => med.name !== medicationName);
+        localStorage.setItem('savedMedications', JSON.stringify(savedMedications));
+        
+        displaySavedMedications();
+    }
+}
+
+// Show drug details (placeholder function)
+function showDrugDetails(drugName) {
+    alert(`Drug details for ${drugName} would be shown here in a full implementation.`);
+}
+</script>
+
+<style>
+.ai-results {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.ai-analysis-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.recommendation-card {
+    transition: all 0.3s ease;
+    border-left: 4px solid #667eea;
+}
+
+.recommendation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+}
+
+.ai-loading {
+    text-align: center;
+    padding: 3rem;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+.recent-search-item, .saved-medication-item {
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: rgba(102, 126, 234, 0.05);
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.recent-search-item:hover, .saved-medication-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+.recent-search-item .badge, .saved-medication-item .badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+}
+</style>
+{% endblock %}

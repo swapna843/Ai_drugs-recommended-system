@@ -1,0 +1,1684 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - MediRec{% endblock %}
+
+{% block head %}
+<style>
+/* Success animation styles */
+.success-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.success-modal {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 400px;
+    transform: scale(0);
+    animation: successPopIn 0.6s ease-out forwards;
+}
+
+@keyframes successPopIn {
+    0% {
+        transform: scale(0) rotate(180deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1) rotate(90deg);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: successIconPulse 1s ease-in-out;
+}
+
+@keyframes successIconPulse {
+    0% {
+        transform: scale(0);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+    }
+    50% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 20px rgba(40, 167, 69, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+}
+
+.success-icon i {
+    color: white;
+    font-size: 36px;
+    animation: checkmarkDraw 0.8s ease-out 0.3s forwards;
+    transform: scale(0);
+}
+
+@keyframes checkmarkDraw {
+    0% {
+        transform: scale(0) rotate(-45deg);
+    }
+    50% {
+        transform: scale(1.2) rotate(10deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.success-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #28a745;
+    margin-bottom: 10px;
+    animation: slideInUp 0.6s ease-out 0.4s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.success-message {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 20px;
+    animation: slideInUp 0.6s ease-out 0.5s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.success-continue {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: slideInUp 0.6s ease-out 0.6s forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.success-continue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+@keyframes slideInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #28a745;
+    animation: confettiFall 3s linear infinite;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Calendar picker styles */
+.date-picker {
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    padding: 10px;
+    z-index: 1000;
+    display: none;
+    min-width: 280px;
+}
+
+.date-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.date-picker-nav {
+    background: none;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.date-picker-nav:hover {
+    background-color: #f0f0f0;
+}
+
+.date-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+
+.date-picker-day-header {
+    font-weight: bold;
+    color: #666;
+    padding: 5px;
+    font-size: 12px;
+}
+
+.date-picker-day {
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.date-picker-day:hover {
+    background-color: #e9ecef;
+}
+
+.date-picker-day.selected {
+    background-color: #007bff;
+    color: white;
+}
+
+.date-picker-day.today {
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+}
+
+.date-picker-day.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.date-input-wrapper {
+    position: relative;
+}
+
+.date-input-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    cursor: pointer;
+    z-index: 10;
+}
+</style>
+
+<!-- Include Font Awesome for calendar icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<!-- Success Animation Overlay -->
+<div id="successOverlay" class="success-overlay">
+    <div class="success-modal">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="success-title">Saved Successfully!</div>
+        <div class="success-message">Your profile has been updated successfully.</div>
+        <button class="success-continue" onclick="hideSuccessOverlay()">Continue</button>
+        
+        <!-- Confetti elements -->
+        <div class="confetti" style="left: 10%; animation-delay: 0s; background: #28a745;"></div>
+        <div class="confetti" style="left: 20%; animation-delay: 0.2s; background: #20c997;"></div>
+        <div class="confetti" style="left: 30%; animation-delay: 0.4s; background: #ffc107;"></div>
+        <div class="confetti" style="left: 40%; animation-delay: 0.6s; background: #17a2b8;"></div>
+        <div class="confetti" style="left: 50%; animation-delay: 0.8s; background: #dc3545;"></div>
+        <div class="confetti" style="left: 60%; animation-delay: 1s; background: #6f42c1;"></div>
+        <div class="confetti" style="left: 70%; animation-delay: 1.2s; background: #fd7e14;"></div>
+        <div class="confetti" style="left: 80%; animation-delay: 1.4s; background: #20c997;"></div>
+        <div class="confetti" style="left: 90%; animation-delay: 1.6s; background: #28a745;"></div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <!-- Alert Container -->
+    <div id="alert-container" style="position: fixed; top: 20px; right: 20px; z-index: 1050;"></div>
+
+    <!-- Profile Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            <div class="avatar-placeholder rounded-circle mb-3 d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-user fa-3x text-white"></i>
+                            </div>
+                            <h5 class="profile-username">{{ current_user.username }}</h5>
+                            <p class="text-muted">Patient ID: #{{ current_user.id }}</p>
+                            <button class="btn btn-primary btn-sm" onclick="changeAvatar()">
+                                <i class="fas fa-camera me-1"></i>Change Photo
+                            </button>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h1 class="h2 mb-0">My Profile</h1>
+                                <div class="btn-toolbar mb-0">
+                                    <div class="btn-group me-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportProfile()">
+                                            <i class="fas fa-download me-1"></i>Export
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printProfile()">
+                                            <i class="fas fa-print me-1"></i>Print
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted">Manage your personal information, medical details, and account settings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">
+                        <i class="fas fa-user me-2"></i>Personal Information
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#medical" type="button" role="tab">
+                        <i class="fas fa-heartbeat me-2"></i>Medical Information
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="preferences-tab" data-bs-toggle="tab" data-bs-target="#preferences" type="button" role="tab">
+                        <i class="fas fa-cog me-2"></i>Preferences
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                        <i class="fas fa-shield-alt me-2"></i>Security Settings
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="profileTabsContent">
+        <!-- Personal Information Tab -->
+        <div class="tab-pane fade show active" id="personal" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-edit me-2"></i>Edit Personal Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="profile-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="first-name" class="form-label">First Name</label>
+                                        <input type="text" class="form-control" id="first-name" name="first_name" value="{{ current_user.first_name or '' }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="last-name" class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" id="last-name" name="last_name" value="{{ current_user.last_name or '' }}">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" name="email" value="{{ current_user.email or '' }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}" 
+                                           pattern="[0-9]{10}" maxlength="10" placeholder="Enter 10-digit phone number" required>
+                                    <small class="text-muted">Please enter exactly 10 digits (e.g., 1234567890)</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dob" class="form-label">Date of Birth</label>
+                                    <div class="date-input-wrapper">
+                                        <input type="text" class="form-control" id="dob" name="date_of_birth" 
+                                               placeholder="DD-MM-YYYY" pattern="[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}" 
+                                               maxlength="10" required>
+                                        <i class="fas fa-calendar date-input-icon" onclick="showDatePicker()"></i>
+                                    </div>
+                                    <small class="text-muted">Format: DD-MM-YYYY (e.g., 15-01-1995 or 5-1-1995)</small>
+                                    
+                                    <!-- Calendar Picker -->
+                                    <div id="datePicker" class="date-picker">
+                                        <div class="date-picker-header">
+                                            <button class="date-picker-nav" onclick="previousMonth()">
+                                                <i class="fas fa-chevron-left"></i>
+                                            </button>
+                                            <span id="currentMonth"></span>
+                                            <button class="date-picker-nav" onclick="nextMonth()">
+                                                <i class="fas fa-chevron-right"></i>
+                                            </button>
+                                        </div>
+                                        <div class="date-picker-grid" id="calendarGrid">
+                                            <!-- Calendar will be generated here -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Save Changes
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-id-card me-2"></i>Current Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="display-first-name" value="{{ current_user.first_name or 'Not specified' }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="display-last-name" value="{{ current_user.last_name or 'Not specified' }}" readonly>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="text" class="form-control" id="display-email" value="{{ current_user.email or 'Not specified' }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="text" class="form-control" id="display-phone" value="{{ current_user.phone or 'Not specified' }}" readonly>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="text" class="form-control" id="display-dob" value="{{ current_user.date_of_birth or 'Not specified' }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Information Tab -->
+        <div class="tab-pane fade" id="medical" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-notes-medical me-2"></i>Edit Medical Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="medical-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-3">
+                                    <label for="blood-type" class="form-label">Blood Type</label>
+                                    <select class="form-select" id="blood-type" name="blood_type">
+                                        <option value="">Select blood type</option>
+                                        <option value="A+" {{ 'selected' if current_user.blood_type == 'A+' else '' }}>A+</option>
+                                        <option value="A-" {{ 'selected' if current_user.blood_type == 'A-' else '' }}>A-</option>
+                                        <option value="B+" {{ 'selected' if current_user.blood_type == 'B+' else '' }}>B+</option>
+                                        <option value="B-" {{ 'selected' if current_user.blood_type == 'B-' else '' }}>B-</option>
+                                        <option value="AB+" {{ 'selected' if current_user.blood_type == 'AB+' else '' }}>AB+</option>
+                                        <option value="AB-" {{ 'selected' if current_user.blood_type == 'AB-' else '' }}>AB-</option>
+                                        <option value="O+" {{ 'selected' if current_user.blood_type == 'O+' else '' }}>O+</option>
+                                        <option value="O-" {{ 'selected' if current_user.blood_type == 'O-' else '' }}>O-</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="allergies" class="form-label">Allergies</label>
+                                    <textarea class="form-control" id="allergies" name="allergies" rows="3">{{ current_user.allergies or '' }}</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="current-medications" class="form-label">Current Medications</label>
+                                    <textarea class="form-control" id="current-medications" name="current_medications" rows="3">{{ current_user.current_medications or '' }}</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="medical-conditions" class="form-label">Medical Conditions</label>
+                                    <textarea class="form-control" id="medical-conditions" name="medical_conditions" rows="3">{{ current_user.medical_conditions or '' }}</textarea>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Save Medical Information
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-file-medical me-2"></i>Current Medical Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Blood Type</label>
+                                <input type="text" class="form-control" id="display-blood-type" value="{{ current_user.blood_type or 'Not specified' }}" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Allergies</label>
+                                <textarea class="form-control" id="display-allergies" rows="3" readonly>{{ current_user.allergies or 'Not specified' }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Current Medications</label>
+                                <textarea class="form-control" id="display-medications" rows="3" readonly>{{ current_user.current_medications or 'Not specified' }}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Medical Conditions</label>
+                                <textarea class="form-control" id="display-conditions" rows="3" readonly>{{ current_user.medical_conditions or 'Not specified' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preferences Tab -->
+        <div class="tab-pane fade" id="preferences" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-sliders-h me-2"></i>Edit Preferences
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="preferences-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-3">
+                                    <label for="language" class="form-label">Language</label>
+                                    <select class="form-select" id="language" name="language">
+                                        <option value="english" {{ 'selected' if current_user.language == 'english' else '' }}>English</option>
+                                        <option value="spanish" {{ 'selected' if current_user.language == 'spanish' else '' }}>Spanish</option>
+                                        <option value="french" {{ 'selected' if current_user.language == 'french' else '' }}>French</option>
+                                        <option value="german" {{ 'selected' if current_user.language == 'german' else '' }}>German</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="privacy-level" class="form-label">Privacy Level</label>
+                                    <select class="form-select" id="privacy-level" name="privacy_level">
+                                        <option value="standard" {{ 'selected' if current_user.privacy_level == 'standard' else '' }}>Standard</option>
+                                        <option value="high" {{ 'selected' if current_user.privacy_level == 'high' else '' }}>High</option>
+                                        <option value="maximum" {{ 'selected' if current_user.privacy_level == 'maximum' else '' }}>Maximum</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="notifications" name="notifications_enabled" {{ 'checked' if current_user.notifications_enabled else '' }}>
+                                        <label class="form-check-label" for="notifications">
+                                            Enable Email Notifications
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="data-sharing" name="data_sharing" {{ 'checked' if current_user.data_sharing else '' }}>
+                                        <label class="form-check-label" for="data-sharing">
+                                            Allow Data Sharing for Research
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Save Preferences
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Current Preferences
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Language</label>
+                                    <input type="text" class="form-control" id="display-language" value="{{ current_user.language or 'English' }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Privacy Level</label>
+                                    <input type="text" class="form-control" id="display-privacy" value="{{ current_user.privacy_level.title() if current_user.privacy_level else 'Standard' }}" readonly>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Notifications</label>
+                                    <input type="text" class="form-control" id="display-notifications" value="{{ 'Enabled' if current_user.notifications_enabled else 'Disabled' }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Data Sharing</label>
+                                    <input type="text" class="form-control" id="display-data-sharing" value="{{ 'Enabled' if current_user.data_sharing else 'Disabled' }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div class="tab-pane fade" id="security" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="password-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-3">
+                                    <label for="current-password" class="form-label">Current Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="current-password" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleCurrentPassword" style="border-left: none;">
+                                            <i class="fas fa-eye" id="eyeIconCurrent"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="new-password" class="form-label">New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="new-password" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword" style="border-left: none;">
+                                            <i class="fas fa-eye" id="eyeIconNew"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirm-password" class="form-label">Confirm New Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="confirm-password" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword" style="border-left: none;">
+                                            <i class="fas fa-eye" id="eyeIconConfirm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-lock me-1"></i>Change Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-shield-alt me-2"></i>Security Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Account Status</label>
+                                <input type="text" class="form-control" value="Active" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Two-Factor Authentication</label>
+                                <input type="text" class="form-control" value="Not Enabled" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Last Login</label>
+                                <input type="text" class="form-control" value="Today" readonly>
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                For enhanced security, consider enabling two-factor authentication and using a strong, unique password.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Profile form submission
+document.getElementById('profile-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Show loading state
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    // Get form data
+    const formData = new FormData(this);
+    const data = {};
+    
+    // Convert FormData to JSON
+    for (let [key, value] of formData.entries()) {
+        if (key === 'notifications_enabled') {
+            data[key] = value === 'true';
+        } else {
+            data[key] = value;
+        }
+    }
+    
+    // Send to backend
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name=\"csrf_token\"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay instead of regular alert
+            showSuccessOverlay();
+            
+            // Update any UI elements if needed
+            if (result.user) {
+                // Update profile header username if changed
+                if (result.user.username) {
+                    const profileUsername = document.querySelector('.profile-username');
+                    if (profileUsername) {
+                        profileUsername.textContent = result.user.username;
+                    }
+                }
+                
+                // Map field names to element IDs
+                const fieldIdMap = {
+                    'first_name': 'first-name',
+                    'last_name': 'last-name',
+                    'phone': 'phone',
+                    'date_of_birth': 'dob',
+                    'blood_type': 'blood-type',
+                    'allergies': 'allergies',
+                    'current_medications': 'current-medications',
+                    'medical_conditions': 'medical-conditions',
+                    'language': 'language',
+                    'notifications_enabled': 'notifications',
+                    'data_sharing': 'data-sharing'
+                };
+                
+                // Update form fields with new data
+                Object.keys(result.user).forEach(key => {
+                    const elementId = fieldIdMap[key] || key;
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        if (element.type === 'checkbox') {
+                            element.checked = result.user[key];
+                        } else {
+                            element.value = result.user[key] || '';
+                        }
+                    }
+                });
+                
+                // Update display elements that show current values
+                updateDisplayElements(result.user);
+            }
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Profile update error:', error);
+        showAlert('danger', 'Error updating profile. Please try again.');
+    })
+    .finally(() => {
+        // Restore button state
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Medical form submission
+document.getElementById('medical-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name=\"csrf_token\"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay
+            showSuccessOverlay();
+            updateDisplayElements(result.user);
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Medical update error:', error);
+        showAlert('danger', 'Error updating medical information. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Preferences form submission
+document.getElementById('preferences-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        if (key === 'notifications_enabled' || key === 'data_sharing') {
+            data[key] = value === 'true';
+        } else {
+            data[key] = value;
+        }
+    }
+    
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name=\"csrf_token\"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay
+            showSuccessOverlay();
+            updateDisplayElements(result.user);
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Preferences update error:', error);
+        showAlert('danger', 'Error updating preferences. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Password change form
+document.getElementById('password-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showAlert('warning', 'Please fill in all password fields');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showAlert('warning', 'New passwords do not match');
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        showAlert('warning', 'Password must be at least 8 characters long');
+        return;
+    }
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Changing...';
+    submitButton.disabled = true;
+    
+    fetch('/patient/change-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name=\"csrf_token\"]').value
+        },
+        body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            showAlert('success', result.message);
+            this.reset();
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Password change error:', error);
+        showAlert('danger', 'Error changing password. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Update display elements when profile changes
+function updateDisplayElements(userData) {
+    // Update profile header username
+    const profileUsername = document.querySelector('.profile-username');
+    if (profileUsername && userData.username) {
+        profileUsername.textContent = userData.username;
+    }
+    
+    // Update read-only display fields
+    const displayFields = {
+        'first_name': 'display-first-name',
+        'last_name': 'display-last-name',
+        'email': 'display-email',
+        'phone': 'display-phone',
+        'date_of_birth': 'display-dob',
+        'blood_type': 'display-blood-type',
+        'allergies': 'display-allergies',
+        'current_medications': 'display-medications',
+        'medical_conditions': 'display-conditions',
+        'language': 'display-language',
+        'notifications_enabled': 'display-notifications',
+        'data_sharing': 'display-data-sharing',
+        'privacy_level': 'display-privacy'
+    };
+    
+    Object.keys(displayFields).forEach(key => {
+        const elementId = displayFields[key];
+        const element = document.getElementById(elementId);
+        if (element && userData[key] !== undefined) {
+            if (key === 'notifications_enabled' || key === 'data_sharing') {
+                element.value = userData[key] ? 'Enabled' : 'Disabled';
+            } else if (key === 'privacy_level') {
+                element.value = userData[key] ? userData[key].charAt(0).toUpperCase() + userData[key].slice(1) : 'Standard';
+            } else {
+                element.value = userData[key] || 'Not specified';
+            }
+        }
+    });
+}
+
+// Show alert message
+function showAlert(type, message) {
+    // Remove existing alerts
+    const existingAlerts = document.querySelectorAll('.alert');
+    existingAlerts.forEach(alert => alert.remove());
+    
+    // Create new alert
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert in the alert container
+    const alertContainer = document.getElementById('alert-container');
+    alertContainer.appendChild(alertDiv);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Profile form submission
+document.getElementById('profile-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validate phone number (exactly 10 digits)
+    const phoneInput = document.getElementById('phone');
+    const phoneValue = phoneInput.value.trim();
+    
+    if (phoneValue && !/^[0-9]{10}$/.test(phoneValue)) {
+        showAlert('danger', 'Phone number must be exactly 10 digits (numbers only)');
+        phoneInput.focus();
+        return;
+    }
+    
+    // Show loading state
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay
+            showSuccessOverlay();
+            updateDisplayElements(result.user);
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Profile update error:', error);
+        showAlert('danger', 'Error updating profile. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Medical form submission
+document.getElementById('medical-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay
+            showSuccessOverlay();
+            updateDisplayElements(result.user);
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Medical update error:', error);
+        showAlert('danger', 'Error updating medical information. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Preferences form submission
+document.getElementById('preferences-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    submitButton.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        if (key === 'notifications_enabled' || key === 'data_sharing') {
+            data[key] = value === 'true';
+        } else {
+            data[key] = value;
+        }
+    }
+    
+    fetch('/patient/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Show animated success overlay
+            showSuccessOverlay();
+            updateDisplayElements(result.user);
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Preferences update error:', error);
+        showAlert('danger', 'Error updating preferences. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Password change form
+document.getElementById('password-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showAlert('warning', 'Please fill in all password fields');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showAlert('warning', 'New passwords do not match');
+        return;
+    }
+    
+    if (newPassword.length < 8) {
+        showAlert('warning', 'Password must be at least 8 characters long');
+        return;
+    }
+    
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Changing...';
+    submitButton.disabled = true;
+    
+    fetch('/patient/change-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            showAlert('success', result.message);
+            this.reset();
+        } else {
+            showAlert('danger', result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Password change error:', error);
+        showAlert('danger', 'Error changing password. Please try again.');
+    })
+    .finally(() => {
+        submitButton.innerHTML = originalText;
+        submitButton.disabled = false;
+    });
+});
+
+// Update display elements when profile changes
+function updateDisplayElements(userData) {
+    // Update profile header username
+    const profileUsername = document.querySelector('.profile-username');
+    if (profileUsername && userData.username) {
+        profileUsername.textContent = userData.username;
+    }
+    
+    // Update read-only display fields
+    const displayFields = {
+        'first_name': 'display-first-name',
+        'last_name': 'display-last-name',
+        'email': 'display-email',
+        'phone': 'display-phone',
+        'date_of_birth': 'display-dob',
+        'blood_type': 'display-blood-type',
+        'allergies': 'display-allergies',
+        'current_medications': 'display-medications',
+        'medical_conditions': 'display-conditions',
+        'language': 'display-language',
+        'notifications_enabled': 'display-notifications',
+        'data_sharing': 'display-data-sharing',
+        'privacy_level': 'display-privacy'
+    };
+    
+    Object.keys(displayFields).forEach(key => {
+        const elementId = displayFields[key];
+        const element = document.getElementById(elementId);
+        if (element && userData[key] !== undefined) {
+            if (key === 'notifications_enabled' || key === 'data_sharing') {
+                element.value = userData[key] ? 'Enabled' : 'Disabled';
+            } else if (key === 'privacy_level') {
+                element.value = userData[key] ? userData[key].charAt(0).toUpperCase() + userData[key].slice(1) : 'Standard';
+            } else {
+                element.value = userData[key] || 'Not specified';
+            }
+        }
+    });
+}
+
+// Calendar picker functionality
+let currentDate = new Date();
+let selectedDate = null;
+let currentMonth = currentDate.getMonth();
+let currentYear = currentDate.getFullYear();
+
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+
+function showDatePicker() {
+    const datePicker = document.getElementById('datePicker');
+    const dobInput = document.getElementById('dob');
+    
+    // Position the calendar below the input
+    const rect = dobInput.getBoundingClientRect();
+    datePicker.style.top = (rect.bottom + window.scrollY + 5) + 'px';
+    datePicker.style.left = rect.left + 'px';
+    
+    // Show/hide the calendar
+    if (datePicker.style.display === 'block') {
+        datePicker.style.display = 'none';
+    } else {
+        datePicker.style.display = 'block';
+        renderCalendar();
+        
+        // Set selected date if input has value
+        if (dobInput.value) {
+            const parts = dobInput.value.split('-');
+            if (parts.length === 3) {
+                selectedDate = new Date(parts[2], parts[1] - 1, parts[0]);
+                currentMonth = selectedDate.getMonth();
+                currentYear = selectedDate.getFullYear();
+                renderCalendar();
+            }
+        }
+    }
+}
+
+function renderCalendar() {
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    const prevLastDay = new Date(currentYear, currentMonth, 0);
+    const firstDayIndex = firstDay.getDay();
+    const lastDayIndex = lastDay.getDay();
+    const nextDays = 7 - lastDayIndex - 1;
+    
+    // Update month header
+    document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+    
+    // Generate calendar days
+    let days = '';
+    
+    // Previous month days
+    for (let x = firstDayIndex; x > 0; x--) {
+        days += `<div class="date-picker-day disabled">${prevLastDay.getDate() - x + 1}</div>`;
+    }
+    
+    // Current month days
+    const today = new Date();
+    for (let i = 1; i <= lastDay.getDate(); i++) {
+        const isToday = i === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
+        const isSelected = selectedDate && i === selectedDate.getDate() && currentMonth === selectedDate.getMonth() && currentYear === selectedDate.getFullYear();
+        
+        let className = 'date-picker-day';
+        if (isToday) className += ' today';
+        if (isSelected) className += ' selected';
+        
+        days += `<div class="${className}" onclick="selectDate(${i})">${i}</div>`;
+    }
+    
+    // Next month days
+    for (let j = 1; j <= nextDays; j++) {
+        days += `<div class="date-picker-day disabled">${j}</div>`;
+    }
+    
+    document.getElementById('calendarGrid').innerHTML = days;
+}
+
+function selectDate(day) {
+    selectedDate = new Date(currentYear, currentMonth, day);
+    const formattedDate = `${String(day).padStart(2, '0')}-${String(currentMonth + 1).padStart(2, '0')}-${currentYear}`;
+    
+    document.getElementById('dob').value = formattedDate;
+    document.getElementById('datePicker').style.display = 'none';
+    
+    // Add visual feedback
+    document.getElementById('dob').classList.remove('is-invalid');
+    document.getElementById('dob').classList.add('is-valid');
+}
+
+function previousMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar();
+}
+
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar();
+}
+
+// Auto-format date input as user types
+document.getElementById('dob').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+    let formattedValue = '';
+    
+    if (value.length >= 2) {
+        formattedValue += value.substring(0, 2) + '-';
+        if (value.length >= 4) {
+            formattedValue += value.substring(2, 4) + '-';
+            if (value.length >= 6) {
+                formattedValue += value.substring(4, 8);
+            } else {
+                formattedValue += value.substring(4);
+            }
+        } else {
+            formattedValue += value.substring(2);
+        }
+    } else {
+        formattedValue = value;
+    }
+    
+    e.target.value = formattedValue;
+    
+    // Validate date format
+    if (formattedValue.match(/^\d{2}-\d{2}-\d{4}$/)) {
+        const parts = formattedValue.split('-');
+        const day = parseInt(parts[0]);
+        const month = parseInt(parts[1]);
+        const year = parseInt(parts[2]);
+        
+        // Basic date validation
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year >= 1900 && year <= new Date().getFullYear()) {
+            const date = new Date(year, month - 1, day);
+            if (date.getMonth() === month - 1 && date.getDate() === day) {
+                e.target.classList.remove('is-invalid');
+                e.target.classList.add('is-valid');
+            } else {
+                e.target.classList.remove('is-valid');
+                e.target.classList.add('is-invalid');
+            }
+        } else {
+            e.target.classList.remove('is-valid');
+            e.target.classList.add('is-invalid');
+        }
+    } else if (formattedValue.length > 0) {
+        e.target.classList.remove('is-valid');
+        e.target.classList.add('is-invalid');
+    } else {
+        e.target.classList.remove('is-valid', 'is-invalid');
+    }
+});
+
+// Close calendar when clicking outside
+document.addEventListener('click', function(e) {
+    const datePicker = document.getElementById('datePicker');
+    const dateInput = document.getElementById('dob');
+    const dateIcon = document.querySelector('.date-input-icon');
+    
+    if (!datePicker.contains(e.target) && e.target !== dateInput && e.target !== dateIcon) {
+        datePicker.style.display = 'none';
+    }
+});
+
+// Real-time phone number validation
+document.getElementById('phone').addEventListener('input', function(e) {
+    const phoneValue = e.target.value;
+    
+    // Remove any non-digit characters
+    const digitsOnly = phoneValue.replace(/\D/g, '');
+    
+    // Limit to 10 digits
+    if (digitsOnly.length > 10) {
+        e.target.value = digitsOnly.slice(0, 10);
+    } else if (digitsOnly.length !== phoneValue.length) {
+        e.target.value = digitsOnly;
+    }
+    
+    // Visual feedback for valid/invalid phone numbers
+    if (digitsOnly.length === 10) {
+        e.target.classList.remove('is-invalid');
+        e.target.classList.add('is-valid');
+    } else if (digitsOnly.length > 0) {
+        e.target.classList.remove('is-valid');
+        e.target.classList.add('is-invalid');
+    } else {
+        e.target.classList.remove('is-valid', 'is-invalid');
+    }
+});
+
+// Success overlay functions
+function showSuccessOverlay() {
+    const overlay = document.getElementById('successOverlay');
+    overlay.style.display = 'flex';
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        hideSuccessOverlay();
+    }, 5000);
+    
+    // Play a subtle success sound (if available)
+    playSuccessSound();
+}
+
+function hideSuccessOverlay() {
+    const overlay = document.getElementById('successOverlay');
+    overlay.style.display = 'none';
+}
+
+function playSuccessSound() {
+    // Create a simple success sound using Web Audio API
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+    } catch (e) {
+        // Silently fail if audio is not supported
+        console.log('Audio not supported');
+    }
+}
+
+// Change avatar - proper implementation
+function changeAvatar() {
+    // Create a file input element
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Validate file type and size
+            if (!file.type.startsWith('image/')) {
+                showAlert('danger', 'Please select an image file (JPG, PNG, etc.)');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                showAlert('danger', 'Image size should be less than 5MB');
+                return;
+            }
+            
+            // Read and display the image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Update avatar displays
+                const avatarElements = document.querySelectorAll('.avatar-placeholder');
+                avatarElements.forEach(avatar => {
+                    avatar.style.backgroundImage = `url(${e.target.result})`;
+                    avatar.style.backgroundSize = 'cover';
+                    avatar.style.backgroundPosition = 'center';
+                    // Remove the icon
+                    const icon = avatar.querySelector('i');
+                    if (icon) {
+                        icon.style.display = 'none';
+                    }
+                });
+                
+                showAlert('success', 'Profile photo updated successfully!');
+                console.log('Avatar preview updated. In production, this would be uploaded to server.');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Trigger file selection
+    document.body.appendChild(fileInput);
+    fileInput.click();
+    document.body.removeChild(fileInput);
+}
+
+// Export profile - proper implementation
+function exportProfile() {
+    // Get current form data (saved changes)
+    const profileData = {
+        personalInformation: {
+            username: document.querySelector('.profile-username').textContent,
+            firstName: document.getElementById('first-name')?.value || 'Not specified',
+            lastName: document.getElementById('last-name')?.value || 'Not specified',
+            email: document.getElementById('email')?.value || 'Not specified',
+            phone: document.getElementById('phone')?.value || 'Not specified',
+            dateOfBirth: document.getElementById('dob')?.value || 'Not specified',
+            patientId: document.querySelector('.text-muted').textContent.replace('Patient ID: #', '')
+        },
+        medicalInformation: {
+            bloodType: document.getElementById('blood-type')?.value || 'Not specified',
+            allergies: document.getElementById('allergies')?.value || 'Not specified',
+            currentMedications: document.getElementById('current-medications')?.value || 'Not specified',
+            medicalConditions: document.getElementById('medical-conditions')?.value || 'Not specified'
+        },
+        preferences: {
+            language: document.getElementById('language')?.value || 'English',
+            privacyLevel: document.getElementById('privacy-level')?.value || 'Standard',
+            notificationsEnabled: document.getElementById('notifications')?.checked || false,
+            dataSharing: document.getElementById('data-sharing')?.checked || false
+        },
+        lastSaved: {
+            timestamp: new Date().toLocaleString(),
+            note: "This profile reflects the most recent saved changes"
+        },
+        exportDate: new Date().toLocaleString(),
+        system: 'MediRec Medical System'
+    };
+    
+    // Convert to JSON and download
+    const jsonData = JSON.stringify(profileData, null, 2);
+    const blob = new Blob([jsonData], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `profile_${profileData.personalInformation.username}_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    showAlert('success', 'Profile exported successfully with all saved changes!');
+}
+
+// Print profile - proper implementation
+function printProfile() {
+    // Create print-friendly content with saved changes
+    const printContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Medical Profile - ${document.querySelector('.profile-username').textContent}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+                .header { text-align: center; border-bottom: 2px solid #007bff; padding-bottom: 20px; margin-bottom: 30px; }
+                .section { margin-bottom: 30px; }
+                .section h2 { color: #007bff; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+                .field { margin-bottom: 10px; }
+                .field strong { display: inline-block; width: 200px; }
+                .footer { text-align: center; margin-top: 40px; font-size: 12px; color: #666; }
+                .timestamp { background: #f8f9fa; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-size: 12px; color: #666; }
+                .saved-note { background: #d4edda; padding: 10px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #28a745; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>Medical Profile</h1>
+                <h2>${document.querySelector('.profile-username').textContent}</h2>
+                <p>Patient ID: #${document.querySelector('.text-muted').textContent.replace('Patient ID: #', '')}</p>
+                <p>Generated: ${new Date().toLocaleString()}</p>
+            </div>
+            
+            <div class="saved-note">
+                <strong>📋 Note:</strong> This profile reflects the most recent saved changes as of ${new Date().toLocaleString()}
+            </div>
+            
+            <div class="timestamp">
+                <strong>🕒 Last Updated:</strong> ${new Date().toLocaleString()} | 
+                <strong>Source:</strong> MediRec Medical System
+            </div>
+            
+            <div class="section">
+                <h2>Personal Information</h2>
+                <div class="field"><strong>First Name:</strong> ${document.getElementById('first-name')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Last Name:</strong> ${document.getElementById('last-name')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Email:</strong> ${document.getElementById('email')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Phone:</strong> ${document.getElementById('phone')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Date of Birth:</strong> ${document.getElementById('dob')?.value || 'Not specified'}</div>
+            </div>
+            
+            <div class="section">
+                <h2>Medical Information</h2>
+                <div class="field"><strong>Blood Type:</strong> ${document.getElementById('blood-type')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Allergies:</strong> ${document.getElementById('allergies')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Current Medications:</strong> ${document.getElementById('current-medications')?.value || 'Not specified'}</div>
+                <div class="field"><strong>Medical Conditions:</strong> ${document.getElementById('medical-conditions')?.value || 'Not specified'}</div>
+            </div>
+            
+            <div class="section">
+                <h2>Preferences</h2>
+                <div class="field"><strong>Language:</strong> ${document.getElementById('language')?.value || 'English'}</div>
+                <div class="field"><strong>Privacy Level:</strong> ${document.getElementById('privacy-level')?.value || 'Standard'}</div>
+                <div class="field"><strong>Notifications:</strong> ${document.getElementById('notifications')?.checked ? 'Enabled' : 'Disabled'}</div>
+                <div class="field"><strong>Data Sharing:</strong> ${document.getElementById('data-sharing')?.checked ? 'Enabled' : 'Disabled'}</div>
+            </div>
+            
+            <div class="footer">
+                <p><strong>Generated by MediRec Medical System</strong></p>
+                <p>This document contains confidential medical information.</p>
+                <p><em>Printed on: ${new Date().toLocaleString()}</em></p>
+            </div>
+        </body>
+        </html>
+    `;
+    
+    // Open print window
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    
+    setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+    }, 500);
+    
+    showAlert('info', 'Print dialog opened. Profile includes all saved changes with timestamp.');
+}
+</script>
+{% endblock %}

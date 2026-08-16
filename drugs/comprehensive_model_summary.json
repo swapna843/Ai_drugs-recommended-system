@@ -1,0 +1,20 @@
+{
+  "model_type": "Enhanced Comprehensive Medical AI Model v2.0",
+  "training_date": "2026-03-27T11:20:20.849736",
+  "datasets_used": [
+    "Drug_Recommendations_Dataset (1).xlsx",
+    "final.csv",
+    "drug_interaction_data.xlsx"
+  ],
+  "total_diseases": 12,
+  "total_keywords": 164,
+  "model_size_mb": 0.02,
+  "features": [
+    "Enhanced disease detection",
+    "Detailed symptom analysis",
+    "Severity-based confidence scoring",
+    "Emergency warning system",
+    "Lifestyle recommendations",
+    "Treatment approach guidance"
+  ]
+}

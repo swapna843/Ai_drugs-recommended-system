@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Drug Recommender</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            --info-gradient: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            --warning-gradient: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            --danger-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        
+        .menu-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+            text-decoration: none;
+        }
+        
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+            margin-right: 1rem;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+        
+        .top-navbar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-card {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-form {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .ai-results {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .recommendation-card {
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .sidebar-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem;
+            cursor: pointer;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-pills fa-2x mb-2"></i>
+            <h5 class="mb-0">Health Portal</h5>
+        </div>
+        <div class="sidebar-menu">
+            <a href="#dashboard" class="menu-item active">
+                <i class="fas fa-home"></i>
+                <span class="menu-text">Dashboard</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="menu-text">Logout</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Mobile Toggle -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navigation -->
+        <div class="top-navbar">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">Welcome, {{ current_user.username }}!</h4>
+                    <p class="text-muted mb-0">Your Personal Health Assistant</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Sarathi Help Button -->
+                    <button class="btn btn-primary btn-sm" onclick="openSarathi()" title="Get help from Sarathi">
+                        <i class="fas fa-user-tie me-2"></i>Sarathi Help
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>{{ current_user.username }}
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#dashboard"><i class="fas fa-home me-2"></i>Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sarathi Chatbot Section -->
+        <div id="chatbot" class="content-section">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm chatbot-container" id="chatbotContainer">
+                        <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-robot me-2"></i>
+                                    Sarathi - Your Health Assistant
+                                </h5>
+                                <div>
+                                    <span class="badge bg-success" id="chatStatus">Online</span>
+                                    <button class="btn btn-sm btn-light ms-2" onclick="toggleChatbot()">
+                                        <i class="fas fa-expand-alt" id="chatToggleIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-0" id="chatbotContainer">
+                            <div class="chat-container" id="chatContainer">
+                                <div class="chat-messages" id="chatMessages">
+                                    <div class="message bot-message">
+                                        <div class="message-content">
+                                            <div class="bot-avatar">
+                                                <i class="fas fa-user-tie"></i>
+                                            </div>
+                                            <div class="message-text">
+                                                <strong>Sarathi:</strong> Hello {{ current_user.username }}! I'm your personal health assistant. How can I help you today?
+                                                <div class="message-time">Just now</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="chatInput" placeholder="Ask Sarathi about medications, health, or anything..." onkeypress="handleChatKeyPress(event)">
+                                    <button class="btn btn-primary" type="button" onclick="sendChatMessage()">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                <div class="quick-actions mt-2">
+                                    <small class="text-muted">Quick actions:</small>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="quickChat('What medications are available for headache?')">
+                                            <i class="fas fa-pills me-1"></i>Headache Meds
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="quickChat('Check my health score')">
+                                            <i class="fas fa-heart me-1"></i>Health Score
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="quickChat('Book an appointment')">
+                                            <i class="fas fa-calendar me-1"></i>Book Visit
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="quickChat('Explain my test results')">
+                                            <i class="fas fa-file-medical me-1"></i>Test Results
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <i class="fas fa-pills fa-2x text-primary mb-3"></i>
+                        <h5 class="mb-2">10,000+</h5>
+                        <small class="text-muted">Medications Available</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <i class="fas fa-robot fa-2x text-success mb-3"></i>
+                        <h5 class="mb-2">AI Ready</h5>
+                        <small class="text-muted">Smart Analysis</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <i class="fas fa-shield-alt fa-2x text-info mb-3"></i>
+                        <h5 class="mb-2">Secure</h5>
+                        <small class="text-muted">Your Data is Safe</small>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <i class="fas fa-heart fa-2x text-danger mb-3"></i>
+                        <h5 class="mb-2">85</h5>
+                        <small class="text-muted">Health Score</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-6 mb-3">
+                    <div class="action-card">
+                        <i class="fas fa-heartbeat fa-3x text-primary mb-3"></i>
+                        <h6>Health Monitoring</h6>
+                        <p class="text-muted">Track your health metrics and wellness</p>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="action-card">
+                        <i class="fas fa-calendar-check fa-3x text-success mb-3"></i>
+                        <h6>Appointments</h6>
+                        <p class="text-muted">Manage your medical appointments</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar functionality
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+        
+        // Mobile sidebar toggle
+        if (window.innerWidth <= 768) {
+            document.addEventListener('click', function(e) {
+                const sidebar = document.getElementById('sidebar');
+                const toggle = document.querySelector('.sidebar-toggle');
+                
+                if (!sidebar.contains(e.target) && !toggle.contains(e.target)) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        }
+    </script>
+    
+    <!-- Sarathi Floating Widget -->
+    <div class="sarathi-float" onclick="openSarathi()" title="Chat with Sarathi - Your Health Assistant">
+        <i class="fas fa-user-tie"></i>
+    </div>
+    
+    <!-- Sarathi Dashboard Help Modal -->
+    <div class="modal fade" id="sarathiDashboardModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-tie me-2"></i>
+                        Sarathi - Your Dashboard Assistant
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <div class="sarathi-avatar mx-auto mb-3">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h4>Namaste {{ current_user.username }}! 🙏</h4>
+                        <p class="text-muted">I'm here to help you navigate your health dashboard</p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-heartbeat me-2"></i>Dashboard Help</h6>
+                        <p>I can assist you with:</p>
+                        <ul class="mb-0">
+                            <li>💊 Understanding your health recommendations</li>
+                            <li>📋 Managing your medical profile</li>
+                            <li>🔍 Finding medications and treatments</li>
+                            <li>📊 Understanding your health data</li>
+                            <li>🏥 Booking appointments</li>
+                            <li>💬 Chatting with AI health assistant</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center p-3 border-primary">
+                                <div class="dashboard-help-icon mb-2">
+                                    <i class="fas fa-pills fa-2x text-primary"></i>
+                                </div>
+                                <h6>Medications</h6>
+                                <p class="small text-muted">Drug information and recommendations</p>
+                                <button class="btn btn-sm btn-outline-primary mt-2" onclick="showMedicationHelp()">
+                                    Get Help
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center p-3 border-success">
+                                <div class="dashboard-help-icon mb-2">
+                                    <i class="fas fa-heart fa-2x text-success"></i>
+                                </div>
+                                <h6>Health Data</h6>
+                                <p class="small text-muted">Understanding your health metrics</p>
+                                <button class="btn btn-sm btn-outline-success mt-2" onclick="showHealthDataHelp()">
+                                    Learn More
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center p-3 border-info">
+                                <div class="dashboard-help-icon mb-2">
+                                    <i class="fas fa-calendar-check fa-2x text-info"></i>
+                                </div>
+                                <h6>Appointments</h6>
+                                <p class="small text-muted">Managing your health visits</p>
+                                <button class="btn btn-sm btn-outline-info mt-2" onclick="showAppointmentHelp()">
+                                    View Guide
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 text-center p-3 border-warning">
+                                <div class="dashboard-help-icon mb-2">
+                                    <i class="fas fa-comments fa-2x text-warning"></i>
+                                </div>
+                                <h6>AI Assistant</h6>
+                                <p class="small text-muted">Chat with health AI</p>
+                                <button class="btn btn-sm btn-outline-warning mt-2" onclick="openAIChat()">
+                                    Start Chat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-lightbulb me-2"></i>Quick Tips</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>💊 Medication Management:</strong>
+                                <ul class="mb-0">
+                                    <li>Check drug interactions</li>
+                                    <li>Set medication reminders</li>
+                                    <li>Track side effects</li>
+                                    <li>Order refills early</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>📊 Health Tracking:</strong>
+                                <ul class="mb-0">
+                                    <li>Update vital signs regularly</li>
+                                    <li>Log symptoms daily</li>
+                                    <li>Monitor progress trends</li>
+                                    <li>Share with doctors</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button onclick="openFullSarathi()" class="btn btn-primary">
+                            <i class="fas fa-comments me-2"></i>
+                            Chat with Sarathi
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            I'll explore
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    .sarathi-float {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        animation: sarathiPulse 2s infinite;
+    }
+
+    .sarathi-float:hover {
+        transform: scale(1.1);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes sarathiPulse {
+        0%, 100% { 
+            transform: scale(1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        50% { 
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+    }
+
+    .sarathi-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #ff6ec7, #7873f5);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+        animation: avatarGlow 2s infinite;
+    }
+
+    @keyframes avatarGlow {
+        0%, 100% { 
+            box-shadow: 0 0 20px rgba(255, 110, 199, 0.5);
+        }
+        50% { 
+            box-shadow: 0 0 30px rgba(120, 115, 245, 0.7);
+        }
+    }
+
+    .dashboard-help-icon {
+        margin: 0 auto;
+        width: 60px;
+        height: 60px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    }
+
+    @media (max-width: 768px) {
+        .sarathi-float {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+        }
+    }
+
+    /* Sarathi Chatbot Styles */
+    .chat-container {
+        height: 600px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+    
+    .chat-messages {
+        padding: 1rem;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+    
+    .message {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .bot-message {
+        justify-content: flex-start;
+    }
+    
+    .user-message {
+        justify-content: flex-end;
+    }
+    
+    .message-content {
+        display: flex;
+        align-items: flex-start;
+        max-width: 80%;
+    }
+    
+    .bot-message .message-content {
+        flex-direction: row;
+    }
+    
+    .user-message .message-content {
+        flex-direction: row-reverse;
+    }
+    
+    .bot-avatar, .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+    
+    .bot-avatar {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .user-avatar {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        margin-right: 0;
+        margin-left: 0.5rem;
+    }
+    
+    .message-text {
+        background: white;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        position: relative;
+    }
+    
+    .bot-message .message-text {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-top-left-radius: 0;
+    }
+    
+    .user-message .message-text {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border-top-right-radius: 0;
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+        margin-top: 0.25rem;
+    }
+    
+    .bot-message .message-time {
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .chat-input-container {
+        padding: 1rem;
+        background: white;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .quick-actions .btn {
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .typing-indicator {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    
+    .typing-dots {
+        display: flex;
+        gap: 0.25rem;
+        margin-left: 0.5rem;
+    }
+    
+    .typing-dot {
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+    }
+    
+    .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    
+    @keyframes typing {
+        0%, 60%, 100% {
+            transform: translateY(0);
+        }
+        30% {
+            transform: translateY(-10px);
+        }
+    }
+    
+    .chatbot-container {
+        transition: all 0.3s ease;
+    }
+    
+    .chatbot-container.collapsed {
+        height: 60px;
+    }
+    
+    .chatbot-container.collapsed .chat-container,
+    .chatbot-container.collapsed .chat-input-container {
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .chat-container {
+            height: 450px;
+        }
+        
+        .message-content {
+            max-width: 90%;
+        }
+        
+        .quick-actions {
+            justify-content: center;
+        }
+        
+        .quick-actions .btn {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.4rem;
+        }
+    }
+    </style>
+
+    <script>
+    function openSarathi() {
+        // Show dashboard help modal first
+        var modal = new bootstrap.Modal(document.getElementById('sarathiDashboardModal'));
+        modal.show();
+    }
+
+    function openFullSarathi() {
+        // Close modal and open full Sarathi chat
+        bootstrap.Modal.getInstance(document.getElementById('sarathiDashboardModal')).hide();
+        window.open('/sarathi', '_blank');
+    }
+
+    function showMedicationHelp() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiDashboardModal')).hide();
+        
+        // Create medication help overlay
+        const medHelpOverlay = document.createElement('div');
+        medHelpOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+        medHelpOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        medHelpOverlay.style.zIndex = '9999';
+        
+        medHelpOverlay.innerHTML = `
+            <div class="bg-white rounded-3 p-4 m-3" style="max-width: 600px;">
+                <h5 class="text-primary mb-3"><i class="fas fa-pills me-2"></i>Medication Management Help</h5>
+                <div class="alert alert-primary">
+                    <h6><i class="fas fa-capsules me-2"></i>Understanding Your Medications</h6>
+                    <ul class="mb-0">
+                        <li>💊 View detailed drug information and dosages</li>
+                        <li>⚠️ Check for side effects and interactions</li>
+                        <li>💰 Find cost-effective alternatives</li>
+                        <li>📋 Track your medication schedule</li>
+                        <li>🔔 Set up reminders for doses</li>
+                    </ul>
+                </div>
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Pro Tips</h6>
+                    <ul class="mb-0">
+                        <li>📱 Use mobile app for on-the-go access</li>
+                        <li>👥 Share medication list with family</li>
+                        <li>🏥 Update doctor on changes</li>
+                        <li>📊 Monitor effectiveness and side effects</li>
+                    </ul>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-primary">
+                        Chat with Sarathi
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(medHelpOverlay);
+        
+        // Click outside to close
+        medHelpOverlay.addEventListener('click', function(e) {
+            if (e.target === medHelpOverlay) {
+                medHelpOverlay.remove();
+            }
+        });
+    }
+
+    function showHealthDataHelp() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiDashboardModal')).hide();
+        
+        // Create health data help overlay
+        const healthHelpOverlay = document.createElement('div');
+        healthHelpOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+        healthHelpOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        healthHelpOverlay.style.zIndex = '9999';
+        
+        healthHelpOverlay.innerHTML = `
+            <div class="bg-white rounded-3 p-4 m-3" style="max-width: 500px;">
+                <h5 class="text-success mb-3"><i class="fas fa-heart me-2"></i>Health Data Help</h5>
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-chart-line me-2"></i>Understanding Your Health Metrics</h6>
+                    <ul class="mb-0">
+                        <li>📊 Track vital signs regularly</li>
+                        <li>🩺 Monitor chronic conditions</li>
+                        <li>💉 Record vaccination history</li>
+                        <li>📋 Log symptoms and medications</li>
+                        <li>📈 View progress trends over time</li>
+                    </ul>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-success">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(healthHelpOverlay);
+        
+        // Click outside to close
+        healthHelpOverlay.addEventListener('click', function(e) {
+            if (e.target === healthHelpOverlay) {
+                healthHelpOverlay.remove();
+            }
+        });
+    }
+
+    function showAppointmentHelp() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiDashboardModal')).hide();
+        
+        // Create appointment help overlay
+        const aptHelpOverlay = document.createElement('div');
+        aptHelpOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+        aptHelpOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        aptHelpOverlay.style.zIndex = '9999';
+        
+        aptHelpOverlay.innerHTML = `
+            <div class="bg-white rounded-3 p-4 m-3" style="max-width: 500px;">
+                <h5 class="text-info mb-3"><i class="fas fa-calendar-check me-2"></i>Appointment Help</h5>
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-calendar-alt me-2"></i>Managing Your Appointments</h6>
+                    <ul class="mb-0">
+                        <li>📅 Schedule doctor visits easily</li>
+                        <li>🔔 Set up reminders for appointments</li>
+                        <li>📱 Sync with mobile calendar</li>
+                        <li>🏥 Get directions to clinics</li>
+                        <li>📋 Prepare questions in advance</li>
+                    </ul>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-info">
+                        Book Appointment
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(aptHelpOverlay);
+        
+        // Click outside to close
+        aptHelpOverlay.addEventListener('click', function(e) {
+            if (e.target === aptHelpOverlay) {
+                aptHelpOverlay.remove();
+            }
+        });
+    }
+
+    function openAIChat() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiDashboardModal')).hide();
+        window.open('/chatbot', '_blank');
+    }
+
+    // Add keyboard shortcut for Sarathi (Ctrl+Shift+D)
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+            e.preventDefault();
+            openSarathi();
+        }
+    });
+    </script>
+    
+    <!-- Sarathi Chatbot JavaScript -->
+    <script>
+    let chatHistory = [];
+    let isTyping = false;
+    let chatExpanded = true;
+    
+    function toggleChatbot() {
+        const container = document.getElementById('chatbotContainer');
+        const icon = document.getElementById('chatToggleIcon');
+        const status = document.getElementById('chatStatus');
+        
+        chatExpanded = !chatExpanded;
+        
+        if (chatExpanded) {
+            container.classList.remove('collapsed');
+            icon.className = 'fas fa-expand-alt';
+            status.textContent = 'Online';
+            status.className = 'badge bg-success';
+        } else {
+            container.classList.add('collapsed');
+            icon.className = 'fas fa-compress-alt';
+            status.textContent = 'Minimized';
+            status.className = 'badge bg-warning';
+        }
+    }
+    
+    function handleChatKeyPress(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendChatMessage();
+        }
+    }
+    
+    function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        
+        if (message === '' || isTyping) {
+            return;
+        }
+        
+        // Add user message to chat
+        addChatMessage(message, 'user');
+        input.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Send to backend
+        fetch('/sarathi/ask', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                message: message,
+                role: 'patient',
+                sessionId: 'patient-session',
+                timestamp: new Date().toISOString()
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            hideTypingIndicator();
+            
+            if (data.success) {
+                addChatMessage(data.response, 'bot');
+            } else {
+                const errorMsg = data.error || data.message || 'Unknown error occurred';
+                addChatMessage(`Sorry, I encountered an error: ${errorMsg}`, 'bot');
+            }
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            console.error('Chat error:', error);
+            let errorMsg = 'Connection error. Please try again.';
+            if (error.name === 'TypeError') {
+                errorMsg = 'Network error. Please check your connection.';
+            } else if (error.message) {
+                errorMsg = error.message;
+            }
+            addChatMessage(errorMsg, 'bot');
+        });
+    }
+    
+    function quickChat(message) {
+        document.getElementById('chatInput').value = message;
+        sendChatMessage();
+    }
+    
+    function addChatMessage(text, sender) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}-message`;
+        
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        if (sender === 'bot') {
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="bot-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="message-text">
+                        <strong>Sarathi:</strong> ${text}
+                        <div class="message-time">${timestamp}</div>
+                    </div>
+                </div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="message-text">
+                        <strong>You:</strong> ${text}
+                        <div class="message-time">${timestamp}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        
+        // Save to history
+        chatHistory.push({
+            text: text,
+            sender: sender,
+            timestamp: new Date().toISOString()
+        });
+    }
+    
+    function showTypingIndicator() {
+        isTyping = true;
+        const messagesContainer = document.getElementById('chatMessages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message';
+        typingDiv.innerHTML = `
+            <div class="message-content">
+                <div class="bot-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="typing-indicator">
+                    <span>Sarathi is typing</span>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        typingDiv.id = 'typingIndicator';
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function hideTypingIndicator() {
+        isTyping = false;
+        const typingIndicator = document.getElementById('typingIndicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Initialize chat
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatInput = document.getElementById('chatInput');
+        chatInput.focus();
+        
+        // Add welcome message after a short delay
+        setTimeout(() => {
+            addChatMessage('Hello! I\'m Sarathi, your personal health assistant. I can help you with medications, health information, appointments, and more. How can I assist you today?', 'bot');
+        }, 1000);
+    });
+    </script>
+</body>
+</html>

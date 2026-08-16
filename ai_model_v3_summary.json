@@ -1,0 +1,29 @@
+{
+  "model_type": "Comprehensive Medical AI Model v3.0",
+  "training_date": "2026-03-27T11:45:34.217773",
+  "datasets_used": [
+    "Drug_Recommendations_Dataset (1).xlsx",
+    "final.csv"
+  ],
+  "training_statistics": {
+    "total_diseases": 1508,
+    "total_drugs": 4504,
+    "total_symptoms": 3071,
+    "main_dataset_size": 10000,
+    "clinical_dataset_size": 14683,
+    "average_drugs_per_disease": 4.903183023872679,
+    "high_confidence_diseases": 43,
+    "diseases_with_emergency_warnings": 1508,
+    "training_time": "2026-03-27T11:45:37.392993"
+  },
+  "features": [
+    "Enhanced disease detection with 12+ major patterns",
+    "164+ comprehensive symptom keywords",
+    "Intelligent confidence scoring system",
+    "Detailed medical explanations and lifestyle recommendations",
+    "Emergency warning system for critical conditions",
+    "Dual dataset integration (clinical + detailed)",
+    "Professional medical-grade responses",
+    "Comprehensive drug database with 24,683+ medications"
+  ]
+}

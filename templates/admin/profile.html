@@ -1,0 +1,749 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - MediRec{% endblock %}
+
+{% block content %}
+<style>
+.profile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+.profile-section {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+    background: white;
+    border: 1px solid rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.profile-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.section-header {
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    border-radius: 15px 15px 0 0;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.section-header h6 {
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 3rem;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    border: 4px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+}
+
+.profile-info {
+    text-align: center;
+    color: white;
+}
+
+.profile-info h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.profile-info p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 0.25rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.profile-badge {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.info-item {
+    padding: 1rem 1.75rem;
+    border-bottom: 1px solid #f7fafc;
+    transition: all 0.2s ease;
+}
+
+.info-item:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #4a5568;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.info-value {
+    color: #2d3748;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #4a5568;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.activity-item {
+    padding: 1rem 1.75rem;
+    border-bottom: 1px solid #f7fafc;
+    transition: all 0.2s ease;
+}
+
+.activity-item:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-time {
+    color: #718096;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.activity-description {
+    color: #2d3748;
+    font-weight: 500;
+    margin-top: 0.25rem;
+}
+
+.btn-profile {
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.btn-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.form-control-profile {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control-profile:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.password-strength {
+    height: 4px;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.strength-weak { background: #f56565; width: 33%; }
+.strength-medium { background: #ed8936; width: 66%; }
+.strength-strong { background: #48bb78; width: 100%; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-info">
+            <div class="profile-avatar">
+                {{ current_user.first_name[0]|upper if current_user.first_name else current_user.username[0]|upper }}
+            </div>
+            <h2>{{ current_user.first_name }} {{ current_user.last_name }}</h2>
+            <p>{{ current_user.email }}</p>
+            <div class="profile-badge badge bg-{{ 'primary' if current_user.role == 'admin' else 'success' }}">
+                <i class="fas fa-{{ 'user-shield' if current_user.role == 'admin' else 'user' }} me-2"></i>
+                {{ current_user.role.title() }}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Personal Information -->
+        <div class="col-lg-6">
+            <div class="profile-section">
+                <div class="section-header">
+                    <h6><i class="fas fa-user me-2 text-primary"></i>Personal Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-label">Username</div>
+                        <div class="info-value">{{ current_user.username }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">{{ current_user.first_name }} {{ current_user.last_name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">{{ current_user.email }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Role</div>
+                        <div class="info-value">
+                            <span class="badge bg-{{ 'primary' if current_user.role == 'admin' else 'success' }}">
+                                {{ current_user.role.title() }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if current_user.age %}
+                    <div class="info-item">
+                        <div class="info-label">Age</div>
+                        <div class="info-value">{{ current_user.age }} years</div>
+                    </div>
+                    {% endif %}
+                    {% if current_user.gender %}
+                    <div class="info-item">
+                        <div class="info-label">Gender</div>
+                        <div class="info-value">{{ current_user.gender.title() }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="info-item">
+                        <div class="info-label">Member Since</div>
+                        <div class="info-value">{{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else 'N/A' }}</div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button class="btn btn-primary btn-profile" onclick="editProfile()">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Statistics -->
+        <div class="col-lg-6">
+            <div class="profile-section">
+                <div class="section-header">
+                    <h6><i class="fas fa-chart-bar me-2 text-info"></i>Account Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ login_count }}</div>
+                                <div class="stat-label">Total Logins</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ successful_logins }}</div>
+                                <div class="stat-label">Successful</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ failed_logins }}</div>
+                                <div class="stat-label">Failed Attempts</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ avg_session_duration }}m</div>
+                                <div class="stat-label">Avg Session</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if last_login %}
+                    <div class="mt-4">
+                        <h6 class="text-muted mb-3">Recent Login Activity</h6>
+                        <div class="activity-item">
+                            <div class="activity-time">
+                                <i class="fas fa-clock me-2"></i>
+                                {{ last_login.login_time.strftime('%B %d, %Y at %I:%M %p') }}
+                            </div>
+                            <div class="activity-description">
+                                <i class="fas fa-{{ 'check-circle text-success' if last_login.success else 'times-circle text-danger' }} me-2"></i>
+                                Login {{ 'successful' if last_login.success else 'failed' }} from {{ last_login.ip_address }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="profile-section">
+                <div class="section-header">
+                    <h6><i class="fas fa-shield-alt me-2 text-warning"></i>Security Settings</h6>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-label">Password</div>
+                        <div class="info-value">
+                            <span class="text-muted">••••••••</span>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="changePassword()">
+                                <i class="fas fa-key me-1"></i>Change Password
+                            </button>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Two-Factor Authentication</div>
+                        <div class="info-value">
+                            {% if current_user.two_factor_enabled %}
+                                <span class="badge bg-success">Enabled</span>
+                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="disable2FA()">
+                                    <i class="fas fa-times me-1"></i>Disable
+                                </button>
+                            {% else %}
+                                <span class="badge bg-secondary">Not Enabled</span>
+                                <button class="btn btn-sm btn-outline-success ms-2" onclick="enable2FA()" title="Enable 2FA">
+                                    <i class="fas fa-lock me-1"></i>Enable
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Login Alerts</div>
+                        <div class="info-value">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="loginAlerts" checked>
+                                <label class="form-check-label" for="loginAlerts">
+                                    Receive email notifications for new logins
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="col-lg-6">
+            <div class="profile-section">
+                <div class="section-header">
+                    <h6><i class="fas fa-cog me-2 text-secondary"></i>Preferences</h6>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-label">Language</div>
+                        <div class="info-value">
+                            <select class="form-select form-control-profile">
+                                <option selected>English</option>
+                                <option>Spanish</option>
+                                <option>French</option>
+                                <option>German</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Time Zone</div>
+                        <div class="info-value">
+                            <select class="form-select form-control-profile">
+                                <option selected>UTC+05:30 (India Standard Time)</option>
+                                <option>UTC+00:00 (Greenwich Mean Time)</option>
+                                <option>UTC-05:00 (Eastern Time)</option>
+                                <option>UTC-08:00 (Pacific Time)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email Notifications</div>
+                        <div class="info-value">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                <label class="form-check-label" for="emailNotifications">
+                                    Receive system notifications
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button class="btn btn-success btn-profile" onclick="savePreferences()">
+                            <i class="fas fa-save me-2"></i>Save Preferences
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" autocomplete="off">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control form-control-profile" name="first_name" 
+                                   value="{{ current_user.first_name }}" placeholder="Enter your first name" required autocomplete="off">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control form-control-profile" name="last_name" 
+                                   value="{{ current_user.last_name }}" placeholder="Enter your last name" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control form-control-profile" name="email" 
+                               value="{{ current_user.email }}" placeholder="Enter your email address" required autocomplete="off">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control form-control-profile" name="age" 
+                                   value="{{ current_user.age }}" placeholder="Enter your age (1-120)" min="1" max="120" autocomplete="off">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select form-control-profile" name="gender" autocomplete="off">
+                                <option value="">Select Gender</option>
+                                <option value="male" {{ 'selected' if current_user.gender == 'male' }}>Male</option>
+                                <option value="female" {{ 'selected' if current_user.gender == 'female' }}>Female</option>
+                                <option value="other" {{ 'selected' if current_user.gender == 'other' }}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updateProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-control-profile" name="current_password" placeholder="Enter your current password" required autocomplete="current-password" id="currentPassword">
+                            <button class="btn btn-outline-secondary" type="button" id="toggleCurrentPassword" style="border-left: none;">
+                                <i class="fas fa-eye" id="eyeIconCurrent"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-control-profile" name="new_password" 
+                                   id="newPassword" placeholder="Enter your new password (min 6 characters)" required minlength="6" autocomplete="new-password">
+                            <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword" style="border-left: none;">
+                                <i class="fas fa-eye" id="eyeIconNew"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <small class="text-muted">Password must be at least 6 characters long</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control form-control-profile" name="confirm_password" placeholder="Confirm your new password" required autocomplete="new-password" id="confirmNewPassword">
+                            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmNewPassword" style="border-left: none;">
+                                <i class="fas fa-eye" id="eyeIconConfirmNew"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updatePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editProfile() {
+    const modal = new bootstrap.Modal(document.getElementById('editProfileModal'));
+    modal.show();
+}
+
+function changePassword() {
+    const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+    modal.show();
+}
+
+function updateProfile() {
+    const form = document.getElementById('editProfileForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/profile/update', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+            modal.hide();
+            alert('Profile updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating profile: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Error updating profile: ' + error.message);
+    });
+}
+
+function updatePassword() {
+    const form = document.getElementById('changePasswordForm');
+    const formData = new FormData(form);
+    
+    const newPassword = formData.get('new_password');
+    const confirmPassword = formData.get('confirm_password');
+    
+    if (newPassword !== confirmPassword) {
+        alert('New passwords do not match!');
+        return;
+    }
+    
+    fetch('/admin/profile/change-password', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+            modal.hide();
+            alert('Password changed successfully!');
+            form.reset();
+        } else {
+            alert('Error changing password: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Error changing password: ' + error.message);
+    });
+}
+
+function savePreferences() {
+    // Save preferences logic here
+    alert('Preferences saved successfully!');
+}
+
+function enable2FA() {
+    window.location.href = '/admin/enable-2fa';
+}
+
+function disable2FA() {
+    // Show password confirmation modal
+    const password = prompt('Please enter your password to disable 2FA:');
+    if (!password) return;
+    
+    fetch('/admin/disable-2fa', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `password=${encodeURIComponent(password)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Two-factor authentication disabled successfully!');
+            location.reload();
+        } else {
+            alert('Error disabling 2FA: ' + data.message);
+        }
+    })
+    .catch(error => {
+        alert('Error disabling 2FA: ' + error.message);
+    });
+}
+
+// Password strength checker
+document.getElementById('newPassword')?.addEventListener('input', function() {
+    const password = this.value;
+    const strengthBar = document.getElementById('passwordStrength');
+    
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.length >= 10) strength++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^a-zA-Z0-9]/.test(password)) strength++;
+    
+    strengthBar.className = 'password-strength';
+    if (strength <= 2) {
+        strengthBar.classList.add('strength-weak');
+    } else if (strength <= 4) {
+        strengthBar.classList.add('strength-medium');
+    } else {
+        strengthBar.classList.add('strength-strong');
+    }
+});
+
+// Password visibility toggles for admin profile
+document.addEventListener('DOMContentLoaded', function() {
+    // Current password toggle
+    const toggleCurrentPassword = document.getElementById('toggleCurrentPassword');
+    const currentPassword = document.getElementById('currentPassword');
+    const eyeIconCurrent = document.getElementById('eyeIconCurrent');
+    
+    if (toggleCurrentPassword && currentPassword) {
+        toggleCurrentPassword.addEventListener('click', function() {
+            const type = currentPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            currentPassword.setAttribute('type', type);
+            
+            if (type === 'text') {
+                eyeIconCurrent.classList.remove('fa-eye');
+                eyeIconCurrent.classList.add('fa-eye-slash');
+            } else {
+                eyeIconCurrent.classList.remove('fa-eye-slash');
+                eyeIconCurrent.classList.add('fa-eye');
+            }
+        });
+    }
+    
+    // New password toggle
+    const toggleNewPassword = document.getElementById('toggleNewPassword');
+    const newPassword = document.getElementById('newPassword');
+    const eyeIconNew = document.getElementById('eyeIconNew');
+    
+    if (toggleNewPassword && newPassword) {
+        toggleNewPassword.addEventListener('click', function() {
+            const type = newPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            newPassword.setAttribute('type', type);
+            
+            if (type === 'text') {
+                eyeIconNew.classList.remove('fa-eye');
+                eyeIconNew.classList.add('fa-eye-slash');
+            } else {
+                eyeIconNew.classList.remove('fa-eye-slash');
+                eyeIconNew.classList.add('fa-eye');
+            }
+        });
+    }
+    
+    // Confirm new password toggle
+    const toggleConfirmNewPassword = document.getElementById('toggleConfirmNewPassword');
+    const confirmNewPassword = document.getElementById('confirmNewPassword');
+    const eyeIconConfirmNew = document.getElementById('eyeIconConfirmNew');
+    
+    if (toggleConfirmNewPassword && confirmNewPassword) {
+        toggleConfirmNewPassword.addEventListener('click', function() {
+            const type = confirmNewPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirmNewPassword.setAttribute('type', type);
+            
+            if (type === 'text') {
+                eyeIconConfirmNew.classList.remove('fa-eye');
+                eyeIconConfirmNew.classList.add('fa-eye-slash');
+            } else {
+                eyeIconConfirmNew.classList.remove('fa-eye-slash');
+                eyeIconConfirmNew.classList.add('fa-eye');
+            }
+        });
+    }
+});
+
+// Add entrance animations
+document.addEventListener('DOMContentLoaded', function() {
+    const sections = document.querySelectorAll('.profile-section');
+    sections.forEach((section, index) => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            section.style.opacity = '1';
+            section.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

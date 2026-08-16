@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Drugs Recommender System{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand no-highlight" href="{{ url_for('index') }}">
+                <i class="fas fa-pills me-2"></i>
+                <strong>MediRec</strong>
+            </a>
+            
+            {% if not current_user.is_authenticated %}
+                <div class="ms-auto">
+                    <a href="{{ url_for('patient_login') }}" class="btn btn-outline-light me-2 no-highlight white-login-btn">
+                        <i class="fas fa-user-injured me-1"></i>Patient Login
+                    </a>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light no-highlight white-login-btn">
+                        <i class="fas fa-user-shield me-1"></i>Staff Login
+                    </a>
+                </div>
+            {% else %}
+                <button class="navbar-toggler no-highlight" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link no-highlight" href="{{ url_for('index') }}">
+                                <i class="fas fa-home me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        {% if current_user.role == 'admin' %}
+                            <li class="nav-item">
+                                <a class="nav-link no-highlight" href="{{ url_for('admin_users') }}">
+                                    <i class="fas fa-users me-1"></i>Users
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle no-highlight" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>{{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item no-highlight" href="{{ url_for('index') }}">
+                                    <i class="fas fa-user-circle me-2"></i>Profile
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item no-highlight" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-brand">
+                        <h5 class="footer-title">
+                            <i class="fas fa-pills me-2"></i>MediRec
+                        </h5>
+                        <p class="footer-description">Advanced AI-powered healthcare platform providing personalized medical consultations and drug recommendations.</p>
+                        <div class="social-links mt-3">
+                            <a href="https://facebook.com/medirec" target="_blank" class="social-link" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://twitter.com/medirec" target="_blank" class="social-link" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="https://linkedin.com/company/medirec" target="_blank" class="social-link" title="LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://instagram.com/medirec" target="_blank" class="social-link" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="https://youtube.com/medirec" target="_blank" class="social-link" title="YouTube">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="footer-title">Quick Access</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('index') }}" class="footer-link-item"><i class="fas fa-home me-2"></i>Dashboard</a></li>
+                        <li><a href="{{ url_for('patient_login') }}" class="footer-link-item"><i class="fas fa-user-injured me-2"></i>Patient Portal</a></li>
+                        <li><a href="{{ url_for('patient_login') }}" class="footer-link-item"><i class="fas fa-user-shield me-2"></i>Staff Portal</a></li>
+                        <li><a href="{{ url_for('patient_register') }}" class="footer-link-item"><i class="fas fa-user-plus me-2"></i>Register</a></li>
+                        <li><a href="{{ url_for('sarathi') }}" class="footer-link-item"><i class="fas fa-user-md me-2"></i>AI Doctor</a></li>
+                        <li><a href="{{ url_for('index') }}" class="footer-link-item"><i class="fas fa-home me-2"></i>Dashboard</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title">Our Services</h6>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-capsules me-2"></i>Drug Recommendations</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-comments me-2"></i>AI Consultation</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-pills me-2"></i>Medication Guide</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-user-md me-2"></i>Health Tips</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-phone-alt me-2"></i>24/7 Support</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-book-medical me-2"></i>Medical Library</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-chart-line me-2"></i>Health Analytics</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title">Contact Us</h6>
+                    
+                    <!-- Quick Contact Info -->
+                    <ul class="footer-contact mb-4">
+                        <li class="contact-item">
+                            <i class="fas fa-envelope me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Email</span>
+                                <a href="mailto:support@medirec.com" class="contact-value">support@medirec.com</a>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-phone me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Phone</span>
+                                <a href="tel:1-800-MEDIREC" class="contact-value">1-800-MEDIREC</a>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-clock me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Hours</span>
+                                <span class="contact-value">24/7 Support</span>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-map-marker-alt me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Location</span>
+                                <span class="contact-value">Global Healthcare Network</span>
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <!-- Quick Contact Form -->
+                    <div class="quick-contact-form">
+                        <p class="contact-form-text">Send us a message</p>
+                        <form id="quickContactForm" class="contact-form">
+                            <div class="mb-2">
+                                <input type="text" class="form-control form-control-sm" id="contactName" placeholder="Your Name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="email" class="form-control form-control-sm" id="contactEmail" placeholder="Your Email" required>
+                            </div>
+                            <div class="mb-2">
+                                <textarea class="form-control form-control-sm" id="contactMessage" rows="2" placeholder="Your Message" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-paper-plane me-1"></i>Send Message
+                            </button>
+                            <div class="contact-feedback mt-2" id="contactFeedback"></div>
+                        </form>
+                    </div>
+                    
+                    <!-- Newsletter -->
+                    <div class="newsletter mt-4">
+                        <p class="newsletter-text">Get health tips and updates</p>
+                        <form class="newsletter-form" id="newsletterForm" action="#" method="POST">
+                            <div class="input-group">
+                                <input type="email" class="newsletter-input form-control" id="newsletterEmail" placeholder="Enter your email" required>
+                                <button class="newsletter-btn btn btn-primary" type="submit">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div class="newsletter-feedback mt-2" id="newsletterFeedback"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="copyright mb-0">&copy; 2026 MediRec Healthcare System. All rights reserved.</p>
+                        <div class="footer-bottom-links">
+                            <a href="#" class="footer-bottom-link">Privacy Policy</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Terms of Service</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Cookie Policy</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Medical Disclaimer</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="footer-bottom-links">
+                            <a href="#" class="footer-bottom-link" title="Version">v3.0</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link" title="API Status">System Status</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link" title="Documentation">Developers</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Animation -->
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="loading-spinner">
+            <div class="pill-animation">
+                <div class="pill"></div>
+                <div class="pill"></div>
+                <div class="pill"></div>
+            </div>
+            <p class="mt-3">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Footer Functionality Script -->
+    <script>
+        // Newsletter Form Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const newsletterForm = document.getElementById('newsletterForm');
+            const newsletterFeedback = document.getElementById('newsletterFeedback');
+            
+            if (newsletterForm) {
+                newsletterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const newsletterEmail = document.getElementById('newsletterEmail');
+                    const email = newsletterEmail.value.trim();
+                    
+                    if (!email) {
+                        showNewsletterFeedback('Please enter your email address', 'error');
+                        return;
+                    }
+                    
+                    if (!isValidEmail(email)) {
+                        showNewsletterFeedback('Please enter a valid email address', 'error');
+                        return;
+                    }
+                    
+                    // Simulate newsletter subscription
+                    showNewsletterFeedback('Subscribing...', 'info');
+                    
+                    setTimeout(function() {
+                        showNewsletterFeedback('Successfully subscribed! Check your email for confirmation.', 'success');
+                        newsletterForm.reset();
+                        
+                        // Store in localStorage for demo purposes
+                        const subscribers = JSON.parse(localStorage.getItem('newsletter_subscribers') || '[]');
+                        subscribers.push({
+                            email: email,
+                            date: new Date().toISOString(),
+                            status: 'active'
+                        });
+                        localStorage.setItem('newsletter_subscribers', JSON.stringify(subscribers));
+                    }, 1500);
+                });
+            }
+            
+            // Quick Contact Form Handler
+            document.addEventListener('DOMContentLoaded', function() {
+                const quickContactForm = document.getElementById('quickContactForm');
+                const contactFeedback = document.getElementById('contactFeedback');
+            
+            function showNewsletterFeedback(message, type) {
+                if (!newsletterFeedback) return;
+                
+                newsletterFeedback.innerHTML = `
+                    <div class="alert alert-${type === 'error' ? 'danger' : type === 'info' ? 'info' : 'success'} alert-sm py-2 px-3" role="alert">
+                        <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'info' ? 'info-circle' : 'check-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                `;
+                
+                // Auto-hide success messages after 5 seconds
+                if (type === 'success') {
+                    setTimeout(function() {
+                        newsletterFeedback.innerHTML = '';
+                    }, 5000);
+                }
+            }
+            
+            function showContactFeedback(message, type) {
+                if (!contactFeedback) return;
+                
+                contactFeedback.innerHTML = `
+                    <div class="alert alert-${type === 'error' ? 'danger' : type === 'info' ? 'info' : 'success'} alert-sm py-2 px-3" role="alert">
+                        <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'info' ? 'info-circle' : 'check-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                `;
+                
+                // Auto-hide messages after 5 seconds
+                if (type === 'success' || type === 'info') {
+                    setTimeout(function() {
+                        contactFeedback.innerHTML = '';
+                    }, 5000);
+                }
+            }
+            
+            function showNotification(title, message, type) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <h6 class="notification-title">${title}</h6>
+                        <p class="notification-message">${message}</p>
+                    </div>
+                    <button class="notification-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                // Add to page
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(function() {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Footer Link Enhancements
+            const footerLinks = document.querySelectorAll('.footer-link-item, .footer-bottom-link');
+            footerLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Add loading effect for external links
+                    if (this.href.includes('#') && !this.href.includes('javascript')) {
+                        e.preventDefault();
+                        const linkText = this.textContent.trim();
+                        showNotification('Navigation', `${linkText} feature is coming soon!`, 'info');
+                    }
+                });
+            });
+            
+            // Footer Animation on Scroll
+            const footer = document.querySelector('.footer');
+            if (footer) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            footer.classList.add('footer-visible');
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                observer.observe(footer);
+            }
+        });
+    </script>
+    
+    <!-- Password Toggle Functionality -->
+    <script src="{{ url_for('static', filename='js/password-toggle.js') }}"></script>
+    
+    <!-- Live Reload Script (only in development) -->
+    {% if config.get('DEBUG', False) %}
+    <script src="/static/js/live-reload.js"></script>
+    {% endif %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

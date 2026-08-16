@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Login Records - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-history me-2"></i>Login Records
+                </h1>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('export_login_records') }}" class="btn btn-success">
+                        <i class="fas fa-download me-2"></i>Export CSV
+                    </a>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-sign-in-alt fa-2x text-info mb-2"></i>
+                            <h5 class="card-title">{{ login_records | length }}</h5>
+                            <p class="card-text text-muted">Total Logins</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h5 class="card-title">{{ login_records | selectattr('success') | list | length }}</h5>
+                            <p class="card-text text-muted">Successful</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                            <h5 class="card-title">{{ login_records | selectattr('success', 'equalto', false) | list | length }}</h5>
+                            <p class="card-text text-muted">Failed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                            <h5 class="card-title">{{ login_records | map(attribute='user') | unique | list | length }}</h5>
+                            <p class="card-text text-muted">Total Users</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Records Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-list me-2"></i>All Login Records
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if login_records %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Status</th>
+                                        <th>Login Time</th>
+                                        <th>IP Address</th>
+                                        <th>User Agent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in login_records %}
+                                    <tr>
+                                        <td>
+                                            {% if record.user %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                                        <i class="fas fa-user fa-sm"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>{{ record.user.username }}</strong>
+                                                        <small class="text-muted d-block">{{ record.user.first_name }} {{ record.user.last_name }}</small>
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                                        <i class="fas fa-question fa-sm"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>{{ record.username }}</strong>
+                                                        <small class="text-muted d-block">Unknown User</small>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if record.success %}
+                                                <span class="badge bg-success">Success</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Failed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ record.login_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                        <td>{{ record.ip_address or 'N/A' }}</td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ record.user_agent[:50] + '...' if record.user_agent and record.user_agent|length > 50 else (record.user_agent or 'N/A') }}
+                                            </small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No login records found. Users haven't logged in yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,782 @@
+{% extends "base.html" %}
+
+{% block title %}MediRec - AI-Powered Drug Recommendation System{% endblock %}
+
+{% block head %}
+<style>
+/* Hero Section Styles */
+.hero-section {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Floating Particles */
+.particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    animation: float 20s infinite linear;
+}
+
+.particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+.particle:nth-child(2) { left: 20%; animation-delay: 2s; }
+.particle:nth-child(3) { left: 30%; animation-delay: 4s; }
+.particle:nth-child(4) { left: 40%; animation-delay: 6s; }
+.particle:nth-child(5) { left: 50%; animation-delay: 8s; }
+.particle:nth-child(6) { left: 60%; animation-delay: 10s; }
+.particle:nth-child(7) { left: 70%; animation-delay: 12s; }
+.particle:nth-child(8) { left: 80%; animation-delay: 14s; }
+.particle:nth-child(9) { left: 90%; animation-delay: 16s; }
+.particle:nth-child(10) { left: 95%; animation-delay: 18s; }
+
+@keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Hero Content */
+.hero-content {
+    text-align: center;
+    color: white;
+    z-index: 10;
+    position: relative;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.hero-title {
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(45deg, #fff, #f093fb, #4facfe);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientText 3s ease infinite;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes gradientText {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.hero-subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    opacity: 0.95;
+    font-weight: 300;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-description {
+    font-size: 1.1rem;
+    margin-bottom: 3rem;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* CTA Buttons */
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+}
+
+.cta-button {
+    padding: 15px 35px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    outline: none !important;
+    -webkit-outline: none !important;
+    -moz-outline: none !important;
+    -ms-outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    -webkit-box-shadow: none !important;
+    -moz-box-shadow: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+    text-decoration: none !important;
+    -webkit-text-decoration: none !important;
+    -moz-text-decoration: none !important;
+    -ms-text-decoration: none !important;
+}
+
+.cta-button:focus-visible {
+    outline: none !important;
+    -webkit-outline: none !important;
+    -moz-outline: none !important;
+    -ms-outline: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+.cta-button::-moz-focus-inner {
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+.cta-button::-webkit-focus-ring {
+    border: 0 !important;
+    padding: 0 !important;
+}
+
+.cta-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.cta-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    outline: none !important;
+}
+
+.cta-primary:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(102, 126, 234, 0.5) !important;
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    outline: none !important;
+}
+
+.cta-primary:active {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, #764ba2, #667eea);
+}
+
+.cta-staff {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: white;
+}
+
+.cta-staff:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(240, 147, 251, 0.4);
+    background: linear-gradient(135deg, #f5576c, #f093fb);
+    outline: none !important;
+}
+
+.cta-staff:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(240, 147, 251, 0.4), 0 0 0 3px rgba(240, 147, 251, 0.5) !important;
+    background: linear-gradient(135deg, #f5576c, #f093fb);
+    outline: none !important;
+}
+
+.cta-staff:active {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+    background: linear-gradient(135deg, #f5576c, #f093fb);
+}
+
+.cta-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.cta-secondary:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    outline: none !important;
+}
+
+.cta-secondary:focus {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.5) !important;
+    outline: none !important;
+}
+
+.cta-secondary:active {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Features Section */
+.features-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+
+.features-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.features-title {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.feature-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.feature-description {
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Stats Section */
+.stats-section {
+    padding: 60px 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.stats-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(45deg, #fff, #f093fb, #4facfe);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .features-title {
+        font-size: 2rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="hero-content">
+        <h1 class="hero-title">MediRec</h1>
+        <p class="hero-subtitle">Your Trusted AI-Powered Drug Recommendation System</p>
+        <p class="hero-description">
+            Experience the future of healthcare with our advanced AI technology. 
+            Get personalized drug recommendations, interact with our intelligent chatbot, 
+            and access comprehensive medical information - all in one platform.
+        </p>
+        
+        <div class="cta-buttons">
+            <a href="{{ url_for('patient_login') }}" class="cta-button cta-primary">
+                <i class="fas fa-user-injured"></i>
+                Patient Login
+            </a>
+            <a href="{{ url_for('admin_login') }}" class="cta-button cta-staff">
+                <i class="fas fa-user-shield"></i>
+                Staff Login
+            </a>
+            <a href="#features" class="cta-button cta-secondary">
+                <i class="fas fa-info-circle"></i>
+                Learn More
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="features-container">
+        <h2 class="features-title">Revolutionary Healthcare Features</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="feature-title">AI-Powered Recommendations</h3>
+                <p class="feature-description">
+                    Our advanced AI analyzes your symptoms and medical history to provide 
+                    personalized drug recommendations with 99% accuracy.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3 class="feature-title">Smart Chatbot Assistant</h3>
+                <p class="feature-description">
+                    Get instant answers to your drug-related questions from our intelligent 
+                    chatbot, available 24/7 to assist you with medical inquiries.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h3 class="feature-title">Comprehensive Database</h3>
+                <p class="feature-description">
+                    Access information on over 10,000 medications, 1,508 medical conditions, 
+                    and 1,615 treatment options in our extensive database.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Secure & Private</h3>
+                <p class="feature-description">
+                    Your medical data is protected with enterprise-grade security and 
+                    encryption, ensuring complete privacy and confidentiality.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3 class="feature-title">24/7 Availability</h3>
+                <p class="feature-description">
+                    Get medical assistance and drug recommendations anytime, anywhere. 
+                    Our system is always available when you need it most.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h3 class="feature-title">Doctor-Approved</h3>
+                <p class="feature-description">
+                    All recommendations and information are reviewed and approved by 
+                    qualified medical professionals for your safety.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="stats-container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">10,000+</div>
+                <div class="stat-label">Drugs Database</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">99%</div>
+                <div class="stat-label">AI Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">1,508+</div>
+                <div class="stat-label">Medical Conditions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">1,615+</div>
+                <div class="stat-label">Medications</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sarathi Floating Chatbot Widget -->
+<div class="floating-sarathi pulse" onclick="openSarathi()" title="Chat with Sarathi - Your MediRec Guide">
+    <i class="fas fa-user-tie"></i>
+</div>
+
+<!-- Sarathi Quick Tour Modal -->
+<div class="modal fade" id="sarathiTourModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-tie me-2"></i>
+                    Meet Sarathi - Your AI Guide
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <div class="sarathi-avatar mx-auto mb-3">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Namaste! I'm Sarathi 🙏</h4>
+                    <p class="text-muted">Your personal AI guide for the MediRec healthcare platform</p>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 text-center p-3">
+                            <div class="role-icon mb-2">
+                                <i class="fas fa-user-md fa-2x text-primary"></i>
+                            </div>
+                            <h6>Healthcare Admin</h6>
+                            <p class="small text-muted">System management and analytics</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 text-center p-3">
+                            <div class="role-icon mb-2">
+                                <i class="fas fa-user fa-2x text-success"></i>
+                            </div>
+                            <h6>Patient</h6>
+                            <p class="small text-muted">Personal health guidance</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 text-center p-3">
+                            <div class="role-icon mb-2">
+                                <i class="fas fa-compass fa-2x text-warning"></i>
+                            </div>
+                            <h6>Explorer</h6>
+                            <p class="small text-muted">Discover our platform</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-robot me-2"></i>What Can Sarathi Help You With?</h6>
+                    <ul class="mb-0">
+                        <li>🎯 Platform tour and features overview</li>
+                        <li>🚀 Getting started guidance</li>
+                        <li>🔐 Login and registration help</li>
+                        <li>📊 System information for admins</li>
+                        <li>💊 Patient dashboard guidance</li>
+                        <li>🌟 Healthcare innovation insights</li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex">
+                    <button onclick="openSarathi()" class="btn btn-primary btn-lg">
+                        <i class="fas fa-comments me-2"></i>
+                        Start Chat with Sarathi
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Maybe Later
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.floating-sarathi {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.8rem;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.floating-sarathi:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+.floating-sarathi.pulse {
+    animation: floatingSarathiPulse 2s infinite;
+}
+
+@keyframes floatingSarathiPulse {
+    0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    50% { 
+        transform: scale(1.1);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+}
+
+.sarathi-avatar {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #ff6ec7, #7873f5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    animation: avatarGlow 2s infinite;
+}
+
+@keyframes avatarGlow {
+    0%, 100% { 
+        box-shadow: 0 0 20px rgba(255, 110, 199, 0.5);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(120, 115, 245, 0.7);
+    }
+}
+
+.role-icon {
+    margin: 0 auto;
+    width: 60px;
+    height: 60px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+}
+
+@media (max-width: 768px) {
+    .floating-sarathi {
+        bottom: 20px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+function openSarathi() {
+    window.open('/sarathi', '_blank');
+}
+
+// Remove all default browser highlights from buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const buttons = document.querySelectorAll('.cta-button');
+    
+    buttons.forEach(button => {
+        // Remove focus outline on mouse down
+        button.addEventListener('mousedown', function(e) {
+            this.style.outline = 'none';
+            this.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.2)';
+            e.preventDefault();
+        });
+        
+        // Remove focus outline on click
+        button.addEventListener('click', function(e) {
+            this.blur();
+            this.style.outline = 'none';
+            e.preventDefault();
+        });
+        
+        // Remove focus outline when tabbing away
+        button.addEventListener('blur', function() {
+            this.style.outline = 'none';
+        });
+        
+        // Ensure no outline on focus
+        button.addEventListener('focus', function(e) {
+            this.style.outline = 'none';
+            this.style.boxShadow = '0 15px 40px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(102, 126, 234, 0.5)';
+            e.preventDefault();
+        });
+        
+        // Prevent mobile tap highlights
+        button.addEventListener('touchstart', function(e) {
+            this.style.outline = 'none';
+            this.style.webkitTapHighlightColor = 'transparent';
+            e.preventDefault();
+        });
+        
+        button.addEventListener('touchend', function(e) {
+            this.style.outline = 'none';
+            e.preventDefault();
+        });
+    });
+    
+    // Remove any focus outlines that appear
+    document.addEventListener('focusin', function(e) {
+        if (e.target.classList.contains('cta-button')) {
+            e.target.style.outline = 'none';
+            e.target.style.webkitOutline = 'none';
+            e.target.style.mozOutline = 'none';
+        }
+    });
+    
+    // Force remove all outlines on any interaction
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('cta-button')) {
+            e.target.style.outline = 'none';
+            e.target.blur();
+        }
+    });
+    
+    // Remove outlines on mouse move over buttons
+    document.addEventListener('mousemove', function(e) {
+        if (e.target.classList.contains('cta-button')) {
+            e.target.style.outline = 'none';
+        }
+    });
+});
+
+// Show Sarathi tour modal after 5 seconds for new visitors
+setTimeout(function() {
+    if (!localStorage.getItem('sarathiTourShown')) {
+        var modal = new bootstrap.Modal(document.getElementById('sarathiTourModal'));
+        modal.show();
+        localStorage.setItem('sarathiTourShown', 'true');
+    }
+}, 5000);
+
+// Add keyboard shortcut for Sarathi (Ctrl+Shift+S)
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.shiftKey && e.key === 'S') {
+        e.preventDefault();
+        openSarathi();
+    }
+});
+</script>
+
+{% endblock %}

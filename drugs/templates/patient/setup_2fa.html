@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Setup Two-Factor Authentication - MediRec{% endblock %}
+
+{% block content %}
+<style>
+.setup-container {
+    max-width: 600px;
+    margin: 2rem auto;
+}
+
+.setup-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    background: white;
+    border: 1px solid rgba(0,0,0,0.08);
+}
+
+.setup-header {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    border-radius: 15px 15px 0 0;
+    padding: 1.5rem;
+    text-align: center;
+    color: white;
+}
+
+.setup-header h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.setup-header p {
+    margin: 0.5rem 0 0 0;
+    opacity: 0.9;
+}
+
+.setup-body {
+    padding: 2rem;
+}
+
+.qr-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.qr-code {
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.qr-code img {
+    width: 200px;
+    height: 200px;
+}
+
+.secret-section {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.secret-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.secret-value {
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #28a745;
+    word-break: break-all;
+    background: white;
+    padding: 0.75rem;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.steps-section {
+    margin-bottom: 2rem;
+}
+
+.steps-section h5 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.step-number {
+    background: #48bb78;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.step-text {
+    color: #6c757d;
+    line-height: 1.5;
+}
+
+.form-control-2fa {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    font-size: 1.1rem;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.form-control-2fa:focus {
+    border-color: #48bb78;
+    box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.1);
+}
+
+.btn-2fa {
+    border-radius: 10px;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.btn-2fa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.alert-setup {
+    border-radius: 10px;
+    border: none;
+    padding: 1rem;
+}
+</style>
+
+<div class="container">
+    <div class="setup-container">
+        <div class="setup-card">
+            <div class="setup-header">
+                <h3><i class="fas fa-shield-alt me-2"></i>Setup Two-Factor Authentication</h3>
+                <p>Enhance your account security with 2FA</p>
+            </div>
+            
+            <div class="setup-body">
+                {% if qr_code %}
+                <!-- QR Code Section -->
+                <div class="qr-section">
+                    <h5><i class="fas fa-qrcode me-2 text-success"></i>Scan QR Code</h5>
+                    <p class="text-muted">Use your authenticator app to scan this QR code</p>
+                    <div class="qr-code">
+                        <img src="data:image/png;base64,{{ qr_code }}" alt="2FA QR Code">
+                    </div>
+                </div>
+
+                <!-- Secret Key Section -->
+                <div class="secret-section">
+                    <div class="secret-label">
+                        <i class="fas fa-key me-2"></i>Or enter this secret key manually:
+                    </div>
+                    <div class="secret-value">{{ secret }}</div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="steps-section">
+                    <h5><i class="fas fa-list-ol me-2 text-info"></i>Setup Instructions</h5>
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Download and install an authenticator app (Google Authenticator, Authy, Microsoft Authenticator)</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Scan the QR code or manually enter the secret key in your authenticator app</div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Enter the 6-digit code from your app below to verify setup</div>
+                    </div>
+                </div>
+
+                <!-- Verification Form -->
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label text-center">
+                            <i class="fas fa-mobile-alt me-2"></i>
+                            <strong>Enter 6-digit verification code:</strong>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-2fa" 
+                               name="token" 
+                               placeholder="Enter 6-digit code from app"
+                               maxlength="6"
+                               pattern="[0-9]{6}"
+                               required
+                               autocomplete="one-time-code">
+                        <div class="form-text text-center text-muted">
+                            The code changes every 30 seconds
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-2fa">
+                            <i class="fas fa-check-circle me-2"></i>Enable 2FA
+                        </button>
+                        <a href="{{ url_for('patient_profile') }}" class="btn btn-secondary btn-2fa">
+                            <i class="fas fa-times-circle me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-success alert-setup">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>2FA Setup Complete!</strong>
+                    <p class="mb-0 mt-2">Two-factor authentication has been successfully enabled for your account.</p>
+                </div>
+                <div class="text-center">
+                    <a href="{{ url_for('patient_profile') }}" class="btn btn-success btn-2fa">
+                        <i class="fas fa-user-shield me-2"></i>Go to Profile
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-focus on token input
+document.addEventListener('DOMContentLoaded', function() {
+    const tokenInput = document.querySelector('input[name="token"]');
+    if (tokenInput) {
+        tokenInput.focus();
+        
+        // Auto-format input (numbers only, max 6 digits)
+        tokenInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+    }
+});
+
+// Add countdown timer for QR code validity
+let countdown = 30;
+const countdownElement = document.createElement('div');
+countdownElement.className = 'text-center text-muted mt-2';
+countdownElement.innerHTML = '<i class="fas fa-clock me-2"></i>Code refreshes in: <span id="countdown">30</span>s';
+
+const tokenInput = document.querySelector('input[name="token"]');
+if (tokenInput) {
+    tokenInput.parentNode.insertBefore(countdownElement, tokenInput.nextSibling);
+    
+    setInterval(() => {
+        countdown--;
+        document.getElementById('countdown').textContent = countdown;
+        if (countdown <= 0) {
+            countdown = 30;
+        }
+    }, 1000);
+}
+</script>
+{% endblock %}

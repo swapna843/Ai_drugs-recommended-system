@@ -1,0 +1,1000 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - MediRec{% endblock %}
+
+{% block content %}
+<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+.welcome-section {
+    color: white;
+    text-align: center;
+}
+
+.welcome-section h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    animation: fadeInUp 0.8s ease;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.welcome-section p {
+    font-size: 1.2rem;
+    opacity: 0.95;
+    animation: fadeInUp 0.8s ease 0.2s both;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+    background: white;
+    border: 1px solid rgba(0,0,0,0.08);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--card-color) 0%, var(--card-color-light) 100%);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 45px rgba(0,0,0,0.18);
+    border-color: var(--card-color);
+}
+
+.stat-card .card-body {
+    padding: 2rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    border: 3px solid rgba(255,255,255,0.2);
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1a202c;
+    margin-bottom: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.stat-label {
+    color: #4a5568;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+}
+
+.activity-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    transition: all 0.3s ease;
+    background: white;
+    border: 1px solid rgba(0,0,0,0.08);
+}
+
+.activity-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.activity-header {
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    border-radius: 15px 15px 0 0;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.activity-header h6 {
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 1.1rem;
+}
+
+.activity-item {
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid #f7fafc;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.activity-item:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+    transform: translateX(5px);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    margin-right: 1.25rem;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.activity-badge {
+    padding: 0.35rem 0.85rem;
+    border-radius: 25px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.quick-action-card {
+    border: none;
+    border-radius: 15px;
+    padding: 2rem;
+    text-align: center;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    border-color: #667eea;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.quick-action-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.4rem;
+    margin: 0 auto 1.25rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+
+.quick-action-card:hover .quick-action-icon {
+    transform: scale(1.2) rotate(10deg);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 0.8;
+    }
+}
+
+.pulse-animation {
+    animation: pulse 2s infinite;
+}
+
+.card-primary { 
+    --card-color: #4299e1; 
+    --card-color-light: #63b3ed; 
+}
+
+.card-success { 
+    --card-color: #48bb78; 
+    --card-color-light: #68d391; 
+}
+
+.card-warning { 
+    --card-color: #ed8936; 
+    --card-color-light: #f6ad55; 
+}
+
+.card-danger { 
+    --card-color: #f56565; 
+    --card-color-light: #fc8181; 
+}
+
+.card-info { 
+    --card-color: #38b2ac; 
+    --card-color-light: #4fd1c5; 
+}
+
+.system-health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.health-item {
+    text-align: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.health-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.health-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+}
+
+.health-title {
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: #2d3748;
+    font-size: 1.1rem;
+}
+
+.health-status {
+    font-size: 0.9rem;
+}
+
+.health-status .badge {
+    padding: 0.4rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div class="welcome-section" id="greeting-message">
+            <h1><i class="fas fa-sun me-3"></i>Good Morning, Admin!</h1>
+            <p>Welcome back to your MediRec admin dashboard</p>
+            <div class="greeting-time">
+                <i class="fas fa-clock me-2"></i>
+                <span id="current-time"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card card-primary fade-in">
+                <div class="card-body">
+                    <div class="stat-icon bg-primary bg-gradient">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <div class="stat-number">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="text-muted small mt-2">
+                        <i class="fas fa-arrow-{{ 'up' if total_users_change >= 0 else 'down' }} me-1"></i>{{ total_users_change }}% from last month
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card card-success fade-in" style="animation-delay: 0.1s">
+                <div class="card-body">
+                    <div class="stat-icon bg-success bg-gradient">
+                        <i class="fas fa-user-injured text-white"></i>
+                    </div>
+                    <div class="stat-number">{{ active_patients }}</div>
+                    <div class="stat-label">Active Patients</div>
+                    <div class="text-muted small mt-2">
+                        <i class="fas fa-arrow-up me-1"></i>{{ total_patients_change }}% from last month
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card card-info fade-in" style="animation-delay: 0.2s">
+                <div class="card-body">
+                    <div class="stat-icon bg-info bg-gradient">
+                        <i class="fas fa-sign-in-alt text-white"></i>
+                    </div>
+                    <div class="stat-number">{{ total_logins }}</div>
+                    <div class="stat-label">Total Logins</div>
+                    <div class="text-muted small mt-2">
+                        <i class="fas fa-arrow-{{ 'up' if logins_change >= 0 else 'down' }} me-1"></i>{{ logins_change }}% from yesterday
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="stat-card card-warning fade-in" style="animation-delay: 0.3s">
+                <div class="card-body">
+                    <div class="stat-icon bg-warning bg-gradient">
+                        <i class="fas fa-users-cog text-white"></i>
+                    </div>
+                    <div class="stat-number">{{ active_users }}</div>
+                    <div class="stat-label">Active Now</div>
+                    <div class="text-muted small mt-2 pulse-animation">
+                        <i class="fas fa-circle me-1 text-success"></i>Live status
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Recent Login Activity -->
+        <div class="col-lg-8 mb-4">
+            <div class="activity-card fade-in" style="animation-delay: 0.4s">
+                <div class="activity-header">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-history me-2 text-primary"></i>Recent Login Activity
+                    </h6>
+                    <a href="{{ url_for('admin_login_records') }}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_logins %}
+                        {% for record in recent_logins %}
+                        <div class="activity-item">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar">
+                                    {% if record.user %}
+                                        {{ record.user.first_name[0]|upper if record.user.first_name else record.user.username[0]|upper }}
+                                    {% else %}
+                                        <i class="fas fa-user"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>
+                                                {% if record.user %}
+                                                    {{ record.user.first_name }} {{ record.user.last_name }}
+                                                {% else %}
+                                                    Unknown User
+                                                {% endif %}
+                                            </strong>
+                                            <div class="small text-muted">
+                                                {{ record.login_time.strftime('%H:%M %d/%m') }}
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            {% if record.success %}
+                                                <span class="activity-badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Success
+                                                </span>
+                                            {% else %}
+                                                <span class="activity-badge bg-danger">
+                                                    <i class="fas fa-times-circle me-1"></i>Failed
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-sign-in-alt fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No login activity yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="activity-card fade-in" style="animation-delay: 0.5s">
+                <div class="activity-header">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="quick-action-card" onclick="navigateToUsers()">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h6 class="mb-1">Manage Users</h6>
+                                <small class="text-muted">Add & edit users</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="quick-action-card" onclick="navigateToLoginRecords()">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <h6 class="mb-1">Login Records</h6>
+                                <small class="text-muted">View activity</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="quick-action-card" onclick="exportData()">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-download"></i>
+                                </div>
+                                <h6 class="mb-1">Export Data</h6>
+                                <small class="text-muted">Download reports</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="quick-action-card" onclick="refreshData()">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-sync"></i>
+                                </div>
+                                <h6 class="mb-1">Refresh</h6>
+                                <small class="text-muted">Update data</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Health Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="activity-card fade-in" style="animation-delay: 0.6s">
+                <div class="activity-header">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-heartbeat me-2 text-info"></i>System Health
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="system-health-grid">
+                        <div class="health-item">
+                            <div class="health-icon text-primary">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="health-title">Database</div>
+                            <div class="health-status">
+                                <span class="badge bg-success">Connected</span>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-icon text-success">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div class="health-title">Server</div>
+                            <div class="health-status">
+                                <span class="badge bg-success">Online</span>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-icon text-warning">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                            <div class="health-title">Memory</div>
+                            <div class="health-status">
+                                <span class="badge bg-warning">45%</span>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-icon text-info">
+                                <i class="fas fa-hdd"></i>
+                            </div>
+                            <div class="health-title">Storage</div>
+                            <div class="health-status">
+                                <span class="badge bg-success">72%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userModalTitle">User Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userModalBody">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dynamic greeting based on time of day
+function updateGreeting() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greetingElement = document.getElementById('greeting-message');
+    
+    let greeting = '';
+    let icon = '';
+    
+    if (hour < 12) {
+        greeting = 'Good Morning';
+        icon = 'fa-sun';
+    } else if (hour < 17) {
+        greeting = 'Good Afternoon';
+        icon = 'fa-sun';
+    } else if (hour < 21) {
+        greeting = 'Good Evening';
+        icon = 'fa-moon';
+    } else {
+        greeting = 'Good Night';
+        icon = 'fa-moon';
+    }
+    
+    const userName = '{{ current_user.first_name or current_user.username }}';
+    greetingElement.innerHTML = 
+        '<h1><i class="fas ' + icon + ' me-3"></i>' + greeting + ', ' + userName + '!</h1>' +
+        '<p>Welcome back to your MediRec admin dashboard</p>' +
+        '<div class="greeting-time">' +
+            '<i class="fas fa-clock me-2"></i>' +
+            '<span id="current-time"></span>' +
+        '</div>';
+}
+
+// Update current time
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    
+    const timeElement = document.getElementById('current-time');
+    if (timeElement) {
+        timeElement.textContent = timeString;
+    }
+}
+
+// Initialize time and greeting
+document.addEventListener('DOMContentLoaded', function() {
+    updateGreeting();
+    updateTime();
+    
+    // Update time every second
+    setInterval(updateTime, 1000);
+    
+    // Update greeting every minute (in case of time-based changes)
+    setInterval(updateGreeting, 60000);
+    
+    // Update active users and patients every 30 seconds
+    setInterval(updateActiveStats, 30000);
+    
+    // Initial active stats update
+    updateActiveStats();
+});
+
+// Function to update active users and patients in real-time
+function updateActiveStats() {
+    fetch('/admin/active-stats')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update active users count
+                const activeUsersElement = document.querySelector('.card-warning .stat-number');
+                if (activeUsersElement) {
+                    const oldValue = parseInt(activeUsersElement.textContent);
+                    const newValue = data.active_users;
+                    
+                    if (oldValue !== newValue) {
+                        // Animate the number change
+                        animateNumber(activeUsersElement, oldValue, newValue, 1000);
+                        
+                        // Add pulse effect to the card
+                        const card = activeUsersElement.closest('.stat-card');
+                        card.classList.add('pulse-animation');
+                        setTimeout(() => {
+                            card.classList.remove('pulse-animation');
+                        }, 2000);
+                    }
+                }
+                
+                // Update active patients count
+                const activePatientsElement = document.querySelector('.card-success .stat-number');
+                if (activePatientsElement) {
+                    const oldValue = parseInt(activePatientsElement.textContent);
+                    const newValue = data.active_patients;
+                    
+                    if (oldValue !== newValue) {
+                        // Animate the number change
+                        animateNumber(activePatientsElement, oldValue, newValue, 1000);
+                        
+                        // Add pulse effect to the card
+                        const card = activePatientsElement.closest('.stat-card');
+                        card.classList.add('pulse-animation');
+                        setTimeout(() => {
+                            card.classList.remove('pulse-animation');
+                        }, 2000);
+                    }
+                }
+                
+                // Update logins count
+                const loginsElement = document.querySelector('.card-info .stat-number');
+                if (loginsElement) {
+                    const oldValue = parseInt(loginsElement.textContent);
+                    const newValue = data.total_logins;
+                    
+                    if (oldValue !== newValue) {
+                        // Animate the number change
+                        animateNumber(loginsElement, oldValue, newValue, 1000);
+                        
+                        // Add pulse effect to the card
+                        const card = loginsElement.closest('.stat-card');
+                        card.classList.add('pulse-animation');
+                        setTimeout(() => {
+                            card.classList.remove('pulse-animation');
+                        }, 2000);
+                    }
+                }
+                
+                // Update trend indicators
+                updateTrendIndicators(data);
+            }
+        })
+        .catch(error => {
+            console.error('Error updating active stats:', error);
+        });
+}
+
+// Function to animate number changes
+function animateNumber(element, start, end, duration) {
+    const startTime = performance.now();
+    
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const current = Math.round(start + (end - start) * easeOutQuart);
+        
+        element.textContent = current;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+    
+    requestAnimationFrame(updateNumber);
+}
+
+// Function to update trend indicators
+function updateTrendIndicators(data) {
+    // Update users trend
+    const usersTrendElement = document.querySelector('.card-primary .text-muted');
+    if (usersTrendElement && data.total_users_change !== undefined) {
+        const trend = data.total_users_change >= 0 ? 'up' : 'down';
+        usersTrendElement.innerHTML = 
+            '<i class="fas fa-arrow-' + trend + ' me-1"></i>' + 
+            Math.abs(data.total_users_change) + '% from last month';
+    }
+    
+    // Update patients trend
+    const patientsTrendElement = document.querySelector('.card-success .text-muted');
+    if (patientsTrendElement && data.total_patients_change !== undefined) {
+        const trend = data.total_patients_change >= 0 ? 'up' : 'down';
+        patientsTrendElement.innerHTML = 
+            '<i class="fas fa-arrow-' + trend + ' me-1"></i>' + 
+            Math.abs(data.total_patients_change) + '% from last month';
+    }
+    
+    // Update logins trend
+    const loginsTrendElement = document.querySelector('.card-info .text-muted');
+    if (loginsTrendElement && data.logins_change !== undefined) {
+        const trend = data.logins_change >= 0 ? 'up' : 'down';
+        loginsTrendElement.innerHTML = 
+            '<i class="fas fa-arrow-' + trend + ' me-1"></i>' + 
+            Math.abs(data.logins_change) + '% from yesterday';
+    }
+}
+
+function navigateToUsers() {
+    showLoading();
+    window.location.href = '/admin/users';
+}
+
+function navigateToLoginRecords() {
+    showLoading();
+    window.location.href = '/admin/login-records';
+}
+
+function exportData() {
+    showLoading();
+    
+    // Create export modal
+    var modalHtml = '<div class="modal fade" id="exportModal" tabindex="-1">' +
+        '<div class="modal-dialog">' +
+            '<div class="modal-content">' +
+                '<div class="modal-header">' +
+                    '<h5 class="modal-title">Export Data</h5>' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
+                '</div>' +
+                '<div class="modal-body">' +
+                    '<h6>Select data to export:</h6>' +
+                    '<div class="list-group">' +
+                        '<a href="/admin/export/users" class="list-group-item list-group-item-action">' +
+                            '<i class="fas fa-users me-2 text-primary"></i>' +
+                            '<strong>Users Data</strong>' +
+                            '<p class="mb-0 small text-muted">Export all users with their details</p>' +
+                        '</a>' +
+                        '<a href="/admin/export/login-records" class="list-group-item list-group-item-action">' +
+                            '<i class="fas fa-history me-2 text-info"></i>' +
+                            '<strong>Login Records</strong>' +
+                            '<p class="mb-0 small text-muted">Export all login attempts and sessions</p>' +
+                        '</a>' +
+                        '<a href="/admin/export/summary" class="list-group-item list-group-item-action">' +
+                            '<i class="fas fa-chart-bar me-2 text-success"></i>' +
+                            '<strong>Summary Report</strong>' +
+                            '<p class="mb-0 small text-muted">Export comprehensive statistics and analytics</p>' +
+                        '</a>' +
+                    '</div>' +
+                    '<div class="alert alert-info mt-3">' +
+                        '<i class="fas fa-info-circle me-2"></i>' +
+                        'Files will be downloaded as CSV format with timestamps' +
+                    '</div>' +
+                '</div>' +
+                '<div class="modal-footer">' +
+                    '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>' +
+                '</div>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+    
+    // Remove existing modal if present
+    var existingModal = document.getElementById('exportModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+    
+    // Add modal to body and show it
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    var modal = new bootstrap.Modal(document.getElementById('exportModal'));
+    modal.show();
+    
+    hideLoading();
+}
+
+function refreshData() {
+    showLoading();
+    setTimeout(() => {
+        hideLoading();
+        location.reload();
+    }, 1000);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stat cards on hover
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-12px) scale(1.03)';
+            this.style.zIndex = '10';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.zIndex = '1';
+        });
+        
+        // Add click animation
+        card.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    });
+    
+    // Animate quick action cards
+    const quickActionCards = document.querySelectorAll('.quick-action-card');
+    quickActionCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.08)';
+            this.style.zIndex = '10';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.zIndex = '1';
+        });
+        
+        card.addEventListener('click', function() {
+            this.style.transform = 'scale(0.92)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 200);
+        });
+    });
+    
+    // Animate activity items
+    const activityItems = document.querySelectorAll('.activity-item');
+    activityItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(8px)';
+            this.style.backgroundColor = 'linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+            this.style.backgroundColor = '';
+        });
+    });
+    
+    // Animate health items
+    const healthItems = document.querySelectorAll('.health-item');
+    healthItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.05)';
+            this.style.zIndex = '10';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.zIndex = '1';
+        });
+    });
+    
+    // Add ripple effect to buttons
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            this.appendChild(ripple);
+            
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+    });
+    
+    // Add entrance animations to cards
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all cards for entrance animations
+    document.querySelectorAll('.stat-card, .activity-card, .health-item').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+    
+    // Add pulse effect to active users stat
+    const activeUsersCard = document.querySelector('.card-warning');
+    if (activeUsersCard) {
+        setInterval(() => {
+            const pulseElement = activeUsersCard.querySelector('.pulse-animation');
+            if (pulseElement) {
+                pulseElement.style.animation = 'none';
+                setTimeout(() => {
+                    pulseElement.style.animation = 'pulse 2s infinite';
+                }, 100);
+            }
+        }, 5000);
+    }
+});
+</script>
+
+<style>
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(0);
+    animation: ripple-animation 0.6s ease-out;
+    pointer-events: none;
+}
+
+@keyframes ripple-animation {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

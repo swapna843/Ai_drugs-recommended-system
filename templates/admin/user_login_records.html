@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} - Login Records{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">
+                        <i class="fas fa-history me-2"></i>{{ user.username }} - Login Records
+                    </h1>
+                    <p class="text-muted mb-0">
+                        {{ user.first_name }} {{ user.last_name }} | {{ user.role.title() }} | 
+                        {% if user.age %}{{ user.age }} years{% endif %}
+                        {% if user.gender %} | {{ user.gender.title() }}{% endif %}
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('admin_login_records') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>All Records
+                    </a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-primary">
+                        <i class="fas fa-users me-2"></i>All Users
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-sign-in-alt fa-2x text-info mb-2"></i>
+                            <h5 class="card-title">{{ login_records.total }}</h5>
+                            <p class="card-text text-muted">Total Logins</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h5 class="card-title">{{ login_records.items | selectattr('success') | list | length }}</h5>
+                            <p class="card-text text-muted">Successful</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                            <h5 class="card-title">{{ login_records.items | selectattr('success', 'equalto', false) | list | length }}</h5>
+                            <p class="card-text text-muted">Failed</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                            <h5 class="card-title">
+                                {% set total_duration = login_records.items | selectattr('session_duration') | map(attribute='session_duration') | sum %}
+                                {% if total_duration > 0 %}
+                                    {% set hours = (total_duration // 3600) %}
+                                    {% set minutes = ((total_duration % 3600) // 60) %}
+                                    {{ hours }}h {{ minutes }}m
+                                {% else %}
+                                    0m
+                                {% endif %}
+                            </h5>
+                            <p class="card-text text-muted">Total Time</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Records Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-list me-2"></i>Login History for {{ user.username }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if login_records.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Login Time</th>
+                                        <th>Logout Time</th>
+                                        <th>Duration</th>
+                                        <th>IP Address</th>
+                                        <th>Device/Browser</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in login_records.items %}
+                                    <tr>
+                                        <td>
+                                            {% if record.success %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Success
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle me-1"></i>Failed
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ record.login_time.strftime('%Y-%m-%d') }}</strong><br>
+                                                <small class="text-muted">{{ record.login_time.strftime('%H:%M:%S') }}</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if record.logout_time %}
+                                                <div>
+                                                    <strong>{{ record.logout_time.strftime('%Y-%m-%d') }}</strong><br>
+                                                    <small class="text-muted">{{ record.logout_time.strftime('%H:%M:%S') }}</small>
+                                                </div>
+                                            {% else %}
+                                                {% if record.success %}
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-circle me-1"></i>Active
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if record.session_duration %}
+                                                {% set minutes = (record.session_duration // 60) %}
+                                                {% set hours = (minutes // 60) %}
+                                                {% set minutes = (minutes % 60) %}
+                                                {% if hours > 0 %}
+                                                    <small>{{ hours }}h {{ minutes }}m</small>
+                                                {% else %}
+                                                    <small>{{ minutes }}m</small>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ record.ip_address }}</small>
+                                        </td>
+                                        <td>
+                                            {% if record.user_agent %}
+                                                {% set device = 'Unknown' %}
+                                                {% if 'Mobile' in record.user_agent %}
+                                                    {% set device = '📱 Mobile' %}
+                                                {% elif 'Tablet' in record.user_agent %}
+                                                    {% set device = '📱 Tablet' %}
+                                                {% else %}
+                                                    {% set device = '💻 Desktop' %}
+                                                {% endif %}
+                                                
+                                                {% set browser = 'Unknown' %}
+                                                {% if 'Chrome' in record.user_agent %}
+                                                    {% set browser = 'Chrome' %}
+                                                {% elif 'Firefox' in record.user_agent %}
+                                                    {% set browser = 'Firefox' %}
+                                                {% elif 'Safari' in record.user_agent %}
+                                                    {% set browser = 'Safari' %}
+                                                {% elif 'Edge' in record.user_agent %}
+                                                    {% set browser = 'Edge' %}
+                                                {% endif %}
+                                                
+                                                <small>{{ device }}<br>{{ browser }}</small>
+                                            {% else %}
+                                                <span class="text-muted">Unknown</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info" onclick="showDetails({{ record.id }})">
+                                                <i class="fas fa-info-circle"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if login_records.pages > 1 %}
+                        <nav aria-label="Login records pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if login_records.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin_user_login_records', user_id=user.id, page=login_records.prev_num) }}">Previous</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in login_records.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != login_records.page %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('admin_user_login_records', user_id=user.id, page=page_num) }}">{{ page_num }}</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_num }}</span>
+                                            </li>
+                                        {% endif %}
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if login_records.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin_user_login_records', user_id=user.id, page=login_records.next_num) }}">Next</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-sign-in-alt fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No login records found for {{ user.username }}</h5>
+                            <p class="text-muted">This user hasn't logged in yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Login Record Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detailsContent">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Store login records data (pre-serialized in Flask route)
+var loginRecords = {{ login_records_json | tojson }};
+
+function showDetails(recordId) {
+    var record = loginRecords.find(function(r) { return r.id === recordId; });
+    if (!record) return;
+    
+    var successBadge = record.success ? 
+        '<span class="badge bg-success">Success</span>' : 
+        '<span class="badge bg-danger">Failed</span>';
+    
+    var loginTime = record.login_time ? new Date(record.login_time).toLocaleString() : 'N/A';
+    var logoutTime = record.logout_time ? new Date(record.logout_time).toLocaleString() : (record.success ? 'Still active' : 'Failed login');
+    var duration = record.session_duration ? 
+        Math.floor(record.session_duration / 60) + ' minutes' : 
+        (record.success ? 'N/A' : 'Failed');
+    
+    var content = '<div class="row">' +
+        '<div class="col-md-6">' +
+            '<h6 class="text-primary">Login Information</h6>' +
+            '<table class="table table-sm">' +
+                '<tr>' +
+                    '<td><strong>Status:</strong></td>' +
+                    '<td>' + successBadge + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td><strong>Login Time:</strong></td>' +
+                    '<td>' + loginTime + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td><strong>Logout Time:</strong></td>' +
+                    '<td>' + logoutTime + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td><strong>Duration:</strong></td>' +
+                    '<td>' + duration + '</td>' +
+                '</tr>' +
+            '</table>' +
+        '</div>' +
+        '<div class="col-md-6">' +
+            '<h6 class="text-primary">Connection Information</h6>' +
+            '<table class="table table-sm">' +
+                '<tr>' +
+                    '<td><strong>IP Address:</strong></td>' +
+                    '<td>' + (record.ip_address || 'N/A') + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td><strong>User Agent:</strong></td>' +
+                    '<td><small>' + (record.user_agent || 'N/A') + '</small></td>' +
+                '</tr>' +
+            '</table>' +
+        '</div>' +
+    '</div>';
+    
+    document.getElementById('detailsContent').innerHTML = content;
+    new bootstrap.Modal(document.getElementById('detailsModal')).show();
+}
+
+// Auto-refresh every 30 seconds
+setTimeout(function() {
+    location.reload();
+}, 30000);
+</script>
+{% endblock %}

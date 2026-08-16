@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarathi - Professional AI Doctor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sarathi-container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .sarathi-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .sarathi-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .sarathi-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6ec7, #7873f5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            animation: avatarPulse 2s infinite;
+        }
+        
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .sarathi-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            animation: statusPulse 2s infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .sarathi-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: messageSlide 0.3s ease-out;
+        }
+        
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        
+        .message.sarathi {
+            background: white;
+            color: #000000;
+            border: 1px solid #e0e0e0;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Make all text in chat messages black */
+        .sarathi-messages * {
+            color: #000000 !important;
+        }
+        
+        /* Make all text in bot messages black specifically */
+        .bot-message * {
+            color: #000000 !important;
+        }
+        
+        /* Make all text in enhanced medical response black */
+        .enhanced-medical-response * {
+            color: #000000 !important;
+        }
+        
+        /* Override inline styles for black text */
+        .message-text strong,
+        .message-text span,
+        .message-text h4,
+        .message-text div {
+            color: #000000 !important;
+        }
+        
+        /* Keep user message text white for contrast */
+        .message.user * {
+            color: #ffffff !important;
+        }
+        
+        .message.sarathi .typing-indicator {
+            display: inline-block;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .sarathi-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .sarathi-input input {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        .sarathi-input input:focus {
+            border-color: #667eea;
+        }
+        
+        .sarathi-input button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .sarathi-input button:hover {
+            transform: scale(1.1);
+        }
+        
+        .sarathi-input button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .quick-actions {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .search-history-section {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            display: none; /* Hidden by default */
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .history-title {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        
+        .history-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .history-btn {
+            background: white;
+            border: 1px solid #ced4da;
+            color: #6c757d;
+            border-radius: 15px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-btn:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .history-btn.danger:hover {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+        
+        .history-content {
+            max-height: 150px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+        }
+        
+        .history-item {
+            padding: 8px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #007bff;
+            font-size: 0.8rem;
+        }
+        
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .history-query {
+            font-weight: 600;
+            color: #000000;
+            margin-bottom: 4px;
+        }
+        
+        .history-details {
+            color: #6c757d;
+            font-size: 0.75rem;
+        }
+        
+        .history-empty {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .history-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0, 123, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: #495057;
+        }
+        
+        .quick-action-btn {
+            background: white;
+            border: 1px solid #667eea;
+            color: #667eea;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-action-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .role-selector {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-top: 1px solid rgba(102, 126, 234, 0.3);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .role-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .role-btn:hover, .role-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .timestamp {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        .tour-highlight {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 152, 0, 0.2));
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .tour-step {
+            display: flex;
+            align-items: start;
+            gap: 10px;
+        }
+        
+        .tour-number {
+            background: #ffc107;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .sarathi-container {
+                margin: 10px;
+                height: 90vh;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .quick-actions {
+                justify-content: center;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+        
+        .floating-sarathi {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-sarathi:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .floating-sarathi.pulse {
+            animation: floatingPulse 2s infinite;
+        }
+        
+        @keyframes floatingPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sarathi-container">
+        <div class="sarathi-header">
+            <a href="{{ url_for('index') }}" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="sarathi-avatar">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h3><i class="fas fa-user-md me-2"></i>Sarathi - Professional AI Doctor</h3>
+            <div class="sarathi-status">
+                <span class="status-dot"></span>
+                <span>Online - Ready for Medical Consultation</span>
+            </div>
+        </div>
+        
+        <div class="sarathi-messages" id="sarathiMessages">
+            <div class="message sarathi">
+                <div class="tour-step">
+                    <div class="tour-number">👋</div>
+                    <div>
+                        <strong>Namaste! I'm Sarathi, your Professional AI Doctor!</strong><br>
+                        I'm here to provide expert medical consultations with specific medication recommendations,<br>
+                        proper dosages, advantages, disadvantages, and professional medical advice.<br><br>
+                        <strong>First, let me know who you are:</strong><br>
+                        👨‍⚕️ Healthcare Professional (Admin)<br>
+                        👤 Patient seeking medical treatment<br>
+                        🌟 Just exploring medical consultations<br><br>
+                        <em>I provide disease-specific drug recommendations and professional medical guidance!</em>
+                    </div>
+                </div>
+                <div class="timestamp">Just now</div>
+            </div>
+        </div>
+        
+        <div class="role-selector" id="roleSelector">
+            <button class="role-btn" onclick="selectRole('admin')">
+                <i class="fas fa-user-md me-2"></i>Healthcare Admin
+            </button>
+            <button class="role-btn" onclick="selectRole('patient')">
+                <i class="fas fa-user me-2"></i>Patient
+            </button>
+            <button class="role-btn" onclick="selectRole('explorer')">
+                <i class="fas fa-compass me-2"></i>Just Exploring
+            </button>
+        </div>
+        
+        <div class="quick-actions" id="quickActions" style="display: none;">
+            <button class="quick-action-btn" onclick="sendQuickMessage('I have fever')">
+                �️ Fever Treatment
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('I have headache')">
+                🤕 Headache Relief
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('I have cough and cold')">
+                🤧 Cold & Cough
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('I have pain')">
+                � Pain Management
+            </button>
+            <button class="quick-action-btn" onclick="toggleHistorySection()" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none;">
+                📋 View History
+            </button>
+            <button class="quick-action-btn" onclick="showMedicalConditions()" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none;">
+                🩺 All Conditions
+            </button>
+            <button class="quick-action-btn" onclick="sendQuickMessage('recommend medicine for diabetes')" style="background: linear-gradient(135deg, #dc3545, #fd7e14); color: white; border: none;">
+                � Diabetes Care
+            </button>
+        </div>
+        
+        <div class="search-history-section" id="searchHistorySection">
+            <div class="history-header">
+                <div class="history-title">
+                    <i class="fas fa-history me-2"></i>Your Search History
+                </div>
+                <div class="history-controls">
+                    <button class="history-btn" onclick="refreshSearchHistory()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    <button class="history-btn" onclick="exportSearchHistory()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                    <button class="history-btn danger" onclick="clearSearchHistory()">
+                        <i class="fas fa-trash me-1"></i>Clear
+                    </button>
+                </div>
+            </div>
+            <div class="history-content" id="historyContent">
+                <div class="history-empty">
+                    <i class="fas fa-search me-2"></i>No searches yet. Start asking medical questions to build your history!
+                </div>
+            </div>
+            <div class="history-stats" id="historyStats" style="display: none;">
+                <div><i class="fas fa-chart-line me-1"></i>Total Searches: <span id="totalSearches">0</span></div>
+                <div><i class="fas fa-calendar me-1"></i>Last Search: <span id="lastSearch">Never</span></div>
+                <div><i class="fas fa-clock me-1"></i>Session Time: <span id="sessionTime">0m</span></div>
+            </div>
+        </div>
+        
+        <div class="sarathi-input">
+            <input type="text" id="messageInput" placeholder="Describe your symptoms for medical consultation..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let isTyping = false;
+        let selectedRole = null;
+        let messageHistory = [];
+        let userPreferences = {};
+        let sessionData = {};
+        let cache = {};
+        
+        // Initialize cache and preferences
+        function initializeSarathi() {
+            try {
+                // Load cached data
+                loadFromCache();
+                loadUserPreferences();
+                loadSessionData();
+                
+                // Set up periodic cache saving
+                setInterval(saveToCache, 30000); // Save every 30 seconds
+                
+                console.log('Sarathi initialized successfully');
+            } catch (error) {
+                console.error('Error initializing Sarathi:', error);
+                showErrorMessage('Sarathi initialization failed. Please refresh the page.');
+            }
+        }
+        
+        // Cache management functions
+        function saveToCache() {
+            try {
+                const cacheData = {
+                    messageHistory: messageHistory,
+                    userPreferences: userPreferences,
+                    sessionData: sessionData,
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem('sarathiCache', JSON.stringify(cacheData));
+                console.log('Cache saved successfully');
+            } catch (error) {
+                console.error('Error saving to cache:', error);
+            }
+        }
+        
+        function loadFromCache() {
+            try {
+                const cachedData = localStorage.getItem('sarathiCache');
+                if (cachedData) {
+                    cache = JSON.parse(cachedData);
+                    messageHistory = cache.messageHistory || [];
+                    userPreferences = cache.userPreferences || {};
+                    sessionData = cache.sessionData || {};
+                    console.log('Cache loaded successfully');
+                }
+            } catch (error) {
+                console.error('Error loading from cache:', error);
+                // Initialize with empty data if cache fails
+                messageHistory = [];
+                userPreferences = {};
+                sessionData = {};
+            }
+        }
+        
+        function loadUserPreferences() {
+            try {
+                const prefs = localStorage.getItem('sarathiPreferences');
+                if (prefs) {
+                    userPreferences = { ...userPreferences, ...JSON.parse(prefs) };
+                    
+                    // Apply preferences
+                    if (userPreferences.selectedRole) {
+                        selectRole(userPreferences.selectedRole);
+                    }
+                    if (userPreferences.theme) {
+                        applyTheme(userPreferences.theme);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user preferences:', error);
+            }
+        }
+        
+        function saveUserPreferences() {
+            try {
+                localStorage.setItem('sarathiPreferences', JSON.stringify(userPreferences));
+            } catch (error) {
+                console.error('Error saving user preferences:', error);
+            }
+        }
+        
+        function loadSessionData() {
+            try {
+                const session = sessionStorage.getItem('sarathiSession');
+                if (session) {
+                    sessionData = JSON.parse(session);
+                }
+            } catch (error) {
+                console.error('Error loading session data:', error);
+            }
+        }
+        
+        function saveSessionData() {
+            try {
+                sessionStorage.setItem('sarathiSession', JSON.stringify(sessionData));
+            } catch (error) {
+                console.error('Error saving session data:', error);
+            }
+        }
+        
+        // Error handling
+        function showErrorMessage(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'alert alert-danger position-fixed top-0 start-0 w-100';
+            errorDiv.style.zIndex = '9999';
+            errorDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Error:</strong> ${message}
+                <button type="button" class="btn-close float-end" onclick="this.parentElement.remove()">×</button>
+            `;
+            document.body.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentElement) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        function logError(functionName, error, context = '') {
+            const errorData = {
+                timestamp: new Date().toISOString(),
+                function: functionName,
+                error: error.message || error,
+                context: context,
+                userAgent: navigator.userAgent,
+                url: window.location.href
+            };
+            
+            console.error('Sarathi Error:', errorData);
+            
+            // Save error to cache for debugging
+            if (!cache.errors) cache.errors = [];
+            cache.errors.push(errorData);
+            saveToCache();
+        }
+        
+        // Enhanced utility functions
+        function validateInput(input, type = 'text') {
+            try {
+                if (!input || typeof input !== 'string') {
+                    return { valid: false, error: 'Invalid input' };
+                }
+                
+                const trimmed = input.trim();
+                
+                switch (type) {
+                    case 'email':
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        return { 
+                            valid: emailRegex.test(trimmed), 
+                            error: emailRegex.test(trimmed) ? null : 'Invalid email format' 
+                        };
+                    
+                    case 'username':
+                        return { 
+                            valid: trimmed.length >= 3 && trimmed.length <= 50, 
+                            error: trimmed.length >= 3 && trimmed.length <= 50 ? null : 'Username must be 3-50 characters' 
+                        };
+                    
+                    case 'message':
+                        return { 
+                            valid: trimmed.length > 0 && trimmed.length <= 1000, 
+                            error: trimmed.length > 0 && trimmed.length <= 1000 ? null : 'Message must be 1-1000 characters' 
+                        };
+                    
+                    default:
+                        return { valid: trimmed.length > 0, error: null };
+                }
+            } catch (error) {
+                logError('validateInput', error);
+                return { valid: false, error: 'Validation failed' };
+            }
+        }
+        
+        function sanitizeInput(input) {
+            try {
+                if (!input || typeof input !== 'string') return '';
+                
+                return input
+                    .replace(/<script[^>]*>.*?<\/script>/gi, '')
+                    .replace(/<[^>]*>/g, '')
+                    .trim()
+                    .substring(0, 1000); // Limit length
+            } catch (error) {
+                logError('sanitizeInput', error);
+                return '';
+            }
+        }
+        
+        // Performance monitoring
+        function trackPerformance(action, data = {}) {
+            try {
+                const performanceData = {
+                    timestamp: new Date().toISOString(),
+                    action: action,
+                    data: data,
+                    sessionId: sessionData.sessionId || generateSessionId()
+                };
+                
+                if (!cache.performance) cache.performance = [];
+                cache.performance.push(performanceData);
+                
+                console.log('Performance tracked:', performanceData);
+            } catch (error) {
+                logError('trackPerformance', error);
+            }
+        }
+        
+        function generateSessionId() {
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function selectRole(role) {
+            selectedRole = role;
+            
+            // Update UI
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide role selector and show quick actions
+            document.getElementById('roleSelector').style.display = 'none';
+            document.getElementById('quickActions').style.display = 'flex';
+            
+            // Add role selection message
+            const roleMessages = {
+                'admin': `
+                    <div class="tour-step">
+                        <div class="tour-number">👨‍⚕️</div>
+                        <div>
+                            <strong>Welcome, Healthcare Administrator!</strong><br>
+                            As an admin, you have access to powerful management tools:<br><br>
+                            📊 System Analytics & Statistics<br>
+                            👥 User Management & Monitoring<br>
+                            🔒 Security & Login Records<br>
+                            💊 Drug Database Management<br>
+                            📈 Performance Metrics<br><br>
+                            <em>I can guide you through all admin functions. What would you like to explore?</em>
+                        </div>
+                    </div>
+                `,
+                'patient': `
+                    <div class="tour-step">
+                        <div class="tour-number">👤</div>
+                        <div>
+                            <strong>Welcome, Patient!</strong><br>
+                            As your AI Doctor, I provide comprehensive medical consultations:<br><br>
+                            💊 Disease-Specific Drug Recommendations<br>
+                            � Professional Medical Diagnosis<br>
+                            📋 Exact Dosages & Treatment Plans<br>
+                            ⚖️ Advantages & Disadvantages of Medications<br>
+                            � Emergency Care Guidelines<br><br>
+                            <em>Tell me your symptoms and I'll provide specific treatment recommendations!</em>
+                        </div>
+                    </div>
+                `,
+                'explorer': `
+                    <div class="tour-step">
+                        <div class="tour-number">🌟</div>
+                        <div>
+                            <strong>Welcome to AI Doctor Consultations!</strong><br>
+                            Experience professional medical guidance with drug recommendations:<br><br>
+                            🎯 Symptom-Based Diagnosis<br>
+                            💊 10,000+ Medication Database<br>
+                            🩺 1,508+ Disease Treatments<br>
+                            📋 Professional Dosage Guidelines<br>
+                            ⚖️ Complete Risk/Benefit Analysis<br><br>
+                            <em>Ask about any medical condition for expert treatment advice!</em>
+                        </div>
+                    </div>
+                `
+            };
+            
+            addMessage(roleMessages[role], 'sarathi');
+        }
+        
+        function showMedicalConditions() {
+            try {
+                const conditionsList = `
+                    <strong style="color: #000000;">🩺 Available Medical Conditions:</strong><br><br>
+                    
+                    <strong style="color: #000000;">🦠 Infectious Diseases:</strong><br>
+                    • HIV/AIDS - Complete ART therapy<br>
+                    • COVID-19 - Treatment and prevention<br>
+                    • Influenza - Antiviral medications<br>
+                    • Ringworm - Antifungal treatments<br><br>
+                    
+                    <strong style="color: #000000;">🎗️ Cancer Treatments:</strong><br>
+                    • General Cancer - Chemotherapy, radiation, immunotherapy<br>
+                    • Lung Cancer - Targeted therapy, immunotherapy<br>
+                    • Breast Cancer - Hormone therapy, HER2 treatments<br>
+                    • Colon Cancer - FOLFOX, targeted therapy<br>
+                    • Prostate Cancer - Hormone therapy, chemotherapy<br><br>
+                    
+                    <strong style="color: #000000;">❤️ Cardiovascular Diseases:</strong><br>
+                    • Heart Disease - Statins, beta blockers, ACE inhibitors<br>
+                    • Stroke - tPA, antiplatelets, statins<br>
+                    • Hypertension - ACE inhibitors, ARBs, calcium channel blockers<br><br>
+                    
+                    <strong style="color: #000000;">🫃 Organ Diseases:</strong><br>
+                    • Kidney Disease - ACE inhibitors, SGLT2 inhibitors<br>
+                    • Liver Disease - Antivirals, steroids, transplant<br>
+                    • Thyroid Disorders - Levothyroxine, methimazole<br><br>
+                    
+                    <strong style="color: #000000;">🦴 Bone & Metabolic:</strong><br>
+                    • Osteoporosis - Bisphosphonates, denosumab<br>
+                    • Diabetes - Insulin, oral medications<br>
+                    • Arthritis - NSAIDs, DMARDs, biologics<br><br>
+                    
+                    <strong style="color: #000000;">🧠 Neurological Disorders:</strong><br>
+                    • Epilepsy - Anticonvulsants, seizure control<br>
+                    • Parkinson's Disease - Levodopa, dopamine agonists<br>
+                    • Alzheimer's Disease - Cholinesterase inhibitors<br>
+                    • Multiple Sclerosis - Disease-modifying therapies<br>
+                    • Stroke Recovery - Rehabilitation, prevention<br><br>
+                    
+                    <strong style="color: #000000;">🦋 Autoimmune Diseases:</strong><br>
+                    • Lupus - Hydroxychloroquine, immunosuppressants<br>
+                    • Rheumatoid Arthritis - DMARDs, biologics<br>
+                    • Multiple Sclerosis - Interferons, monoclonal antibodies<br><br>
+                    
+                    <strong style="color: #000000;">🧬 Genetic & Rare Diseases:</strong><br>
+                    • Cystic Fibrosis - CFTR modulators, enzyme therapy<br>
+                    • Sickle Cell Disease - Hydroxyurea, L-glutamine<br>
+                    • Hemophilia - Factor replacement, emicizumab<br>
+                    • Muscular Dystrophy - Steroids, gene therapy<br>
+                    • Gaucher Disease - Enzyme replacement therapy<br>
+                    • Marfan Syndrome - Beta blockers, losartan<br>
+                    • Turner Syndrome - Growth hormone, estrogen<br>
+                    • Klinefelter Syndrome - Testosterone therapy<br>
+                    • Fragile X Syndrome - Stimulants, behavioral therapy<br>
+                    • Down Syndrome - Thyroid, cardiac, developmental care<br>
+                    • Phenylketonuria (PKU) - Dietary management, sapropterin<br><br>
+                    
+                    <strong style="color: #000000;">🧬 Mental Health:</strong><br>
+                    • Depression - SSRIs, SNRIs, therapy<br>
+                    • Anxiety - Anxiolytics, counseling<br>
+                    • Migraine - Triptans, preventive medications<br><br>
+                    
+                    <strong style="color: #000000;">💊 Respiratory Diseases:</strong><br>
+                    • Asthma - Inhalers, controllers, biologics<br>
+                    • COPD - Bronchodilators, steroids<br>
+                    • Respiratory Infections - Antibiotics, antivirals<br><br>
+                    
+                    <strong style="color: #000000;">❓ Ask me about any of these conditions:</strong><br>
+                    Just type the condition name (e.g., "cystic fibrosis", "sickle cell", "marfan syndrome", "PKU")
+                `;
+                
+                addMessage(conditionsList, 'sarathi');
+                trackPerformance('show_medical_conditions');
+            } catch (error) {
+                logError('showMedicalConditions', error);
+                showErrorMessage('Failed to load medical conditions.');
+            }
+        }
+        
+        function showRecentSearches() {
+            try {
+                // Show history section and scroll to it
+                const historySection = document.getElementById('searchHistorySection');
+                historySection.style.display = 'block';
+                updateSearchHistory();
+                
+                // Scroll to history section
+                historySection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                addMessage('🔍 Showing your recent searches...', 'sarathi');
+                trackPerformance('show_recent_searches');
+            } catch (error) {
+                logError('showRecentSearches', error);
+                showErrorMessage('Failed to show recent searches.');
+            }
+        }
+        
+        function toggleHistorySection() {
+            try {
+                const historySection = document.getElementById('searchHistorySection');
+                const isHidden = historySection.style.display === 'none';
+                
+                if (isHidden) {
+                    historySection.style.display = 'block';
+                    updateSearchHistory(); // Refresh history when showing
+                    addMessage('📋 Search history section opened!', 'sarathi');
+                } else {
+                    historySection.style.display = 'none';
+                    addMessage('📋 Search history section hidden.', 'sarathi');
+                }
+                
+                trackPerformance('toggle_history_section', { action: isHidden ? 'show' : 'hide' });
+            } catch (error) {
+                logError('toggleHistorySection', error);
+                showErrorMessage('Failed to toggle history section.');
+            }
+        }
+        
+        function sendQuickMessage(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+        
+        function sendMessage() {
+            try {
+                trackPerformance('sendMessage', { action: 'start' });
+                
+                const input = document.getElementById('messageInput');
+                const message = sanitizeInput(input.value.trim());
+                
+                // Validate input
+                const validation = validateInput(message, 'message');
+                if (!validation.valid) {
+                    showErrorMessage(validation.error);
+                    return;
+                }
+                
+                if (message === '' || isTyping) {
+                    return;
+                }
+                
+                // Add to message history
+                const messageData = {
+                    id: Date.now(),
+                    text: message,
+                    sender: 'user',
+                    timestamp: new Date().toISOString(),
+                    role: selectedRole || 'patient'  // Default to patient if no role selected
+                };
+                
+                messageHistory.push(messageData);
+                
+                // Update session
+                sessionData.lastMessage = messageData;
+                sessionData.messageCount = (sessionData.messageCount || 0) + 1;
+                saveSessionData();
+                
+                // Save to cache
+                saveToCache();
+                
+                // Add user message
+                addMessage(message, 'user');
+                input.value = '';
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Send to backend with error handling
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+                
+                fetch('/sarathi/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        role: selectedRole || 'patient',  // Default to patient if no role selected
+                        sessionId: sessionData.sessionId,
+                        timestamp: new Date().toISOString()
+                    }),
+                    signal: controller.signal
+                })
+                .then(response => {
+                    trackPerformance('sendMessage', { action: 'response_received', status: response.status });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    return response.json();
+                })
+                .then(data => {
+                    clearTimeout(timeoutId); // Clear timeout
+                    removeTypingIndicator();
+                    
+                    if (data.success) {
+                        // Add bot response
+                        const botMessage = {
+                            id: Date.now() + 1,
+                            text: data.response,
+                            sender: 'sarathi',
+                            timestamp: new Date().toISOString(),
+                            role: selectedRole || 'patient'  // Default to patient if no role selected
+                        };
+                        
+                        messageHistory.push(botMessage);
+                        saveToCache();
+                        addMessage(data.response, 'sarathi');
+                        
+                        // Update search history display
+                        updateSearchHistory();
+                        
+                        // Update session
+                        sessionData.lastResponse = botMessage;
+                        saveSessionData();
+                        
+                        trackPerformance('sendMessage', { action: 'success', responseLength: data.response.length });
+                    } else {
+                        // Handle backend errors
+                        const errorMessage = data.error || 'Unknown error occurred';
+                        addMessage(`Sorry, I encountered an error: ${errorMessage}`, 'sarathi');
+                        logError('sendMessage_backend_error', errorMessage, `Backend error: ${JSON.stringify(data)}`);
+                    }
+                })
+                .catch(error => {
+                    clearTimeout(timeoutId); // Clear timeout
+                    removeTypingIndicator();
+                    
+                    // Handle network and other errors
+                    let errorMessage = 'Connection error. Please try again.';
+                    
+                    if (error.name === 'TypeError') {
+                        errorMessage = 'Network error. Please check your connection.';
+                    } else if (error.name === 'AbortError') {
+                        errorMessage = 'Request timed out. Please try again.';
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+                    
+                    addMessage(errorMessage, 'sarathi');
+                    logError('sendMessage_catch', error, 'Network or fetch error');
+                    
+                    trackPerformance('sendMessage', { action: 'error', errorType: error.name || 'unknown' });
+                });
+                
+            } catch (error) {
+                removeTypingIndicator();
+                showErrorMessage('Failed to send message. Please try again.');
+                logError('sendMessage_try_catch', error, 'Unexpected error in sendMessage');
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('sarathiMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            if (sender === 'sarathi') {
+                messageDiv.innerHTML = `
+                    <div>${text}</div>
+                    <div class="timestamp">${timestamp}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div>${text}</div>
+                    <div class="timestamp">${timestamp}</div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            isTyping = true;
+            const chatMessages = document.getElementById('sarathiMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message sarathi typing-message';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function removeTypingIndicator() {
+            isTyping = false;
+            const typingMessage = document.querySelector('.typing-message');
+            if (typingMessage) {
+                typingMessage.remove();
+            }
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Focus input on load
+        window.onload = function() {
+            try {
+                trackPerformance('pageLoad', { action: 'start' });
+                
+                // Initialize Sarathi
+                initializeSarathi();
+                
+                // Focus input
+                document.getElementById('messageInput').focus();
+                
+                // Show welcome message
+                if (messageHistory.length === 0) {
+                    const welcomeMessage = selectedRole ? 
+                        `Welcome ${selectedRole}! I'm Sarathi, your MediRec guide. How can I help you today?` :
+                        'Welcome! I\'m Sarathi, your MediRec guide. I\'ve set you up as a patient by default. How can I help you today?';
+                    addMessage(welcomeMessage, 'sarathi');
+                }
+                
+                // Initialize session
+                sessionData.sessionId = generateSessionId();
+                sessionData.startTime = new Date().toISOString();
+                sessionData.pageLoadTime = Date.now();
+                saveSessionData();
+                
+                // Add keyboard shortcuts
+                setupKeyboardShortcuts();
+                
+                // Add connection status monitoring
+                setupConnectionMonitoring();
+                
+                // Add periodic health check
+                setupHealthCheck();
+                
+                // Initialize search history
+                updateSearchHistory();
+                
+                trackPerformance('pageLoad', { action: 'complete', loadTime: Date.now() - sessionData.pageLoadTime });
+                
+            } catch (error) {
+                logError('window.onload', error, 'Page initialization failed');
+                showErrorMessage('Failed to initialize Sarathi. Please refresh the page.');
+            }
+        };
+        
+        // Keyboard shortcuts setup
+        function setupKeyboardShortcuts() {
+            try {
+                document.addEventListener('keydown', function(event) {
+                    // Ctrl+Enter to send message
+                    if (event.ctrlKey && event.key === 'Enter') {
+                        event.preventDefault();
+                        sendMessage();
+                    }
+                    
+                    // Escape to clear input
+                    if (event.key === 'Escape') {
+                        const input = document.getElementById('messageInput');
+                        input.value = '';
+                    }
+                    
+                    // Ctrl+H for help
+                    if (event.ctrlKey && event.key === 'h') {
+                        event.preventDefault();
+                        showHelpDialog();
+                    }
+                    
+                    // Ctrl+C to clear chat
+                    if (event.ctrlKey && event.key === 'c') {
+                        event.preventDefault();
+                        if (confirm('Clear all chat history?')) {
+                            clearChatHistory();
+                        }
+                    }
+                });
+            } catch (error) {
+                logError('setupKeyboardShortcuts', error);
+            }
+        }
+        
+        // Connection monitoring
+        function setupConnectionMonitoring() {
+            try {
+                window.addEventListener('online', function() {
+                    addMessage('🟢 Connection restored. You can now send messages.', 'sarathi');
+                    trackPerformance('connection_restored');
+                });
+                
+                window.addEventListener('offline', function() {
+                    addMessage('🔴 Connection lost. Messages will be saved locally.', 'sarathi');
+                    trackPerformance('connection_lost');
+                });
+            } catch (error) {
+                logError('setupConnectionMonitoring', error);
+            }
+        }
+        
+        // Health check setup
+        function setupHealthCheck() {
+            try {
+                setInterval(function() {
+                    // Check if Sarathi is still responsive
+                    const lastActivity = cache.lastActivity || Date.now();
+                    const timeSinceActivity = Date.now() - lastActivity;
+                    
+                    if (timeSinceActivity > 300000) { // 5 minutes
+                        console.log('Sarathi health check: No activity for 5 minutes');
+                        trackPerformance('health_check', { inactiveTime: timeSinceActivity });
+                    }
+                }, 60000); // Check every minute
+            } catch (error) {
+                logError('setupHealthCheck', error);
+            }
+        }
+        
+        // Help dialog
+        function showHelpDialog() {
+            try {
+                const helpContent = `
+                    <h6><i class="fas fa-keyboard me-2"></i>Keyboard Shortcuts:</h6>
+                    <ul>
+                        <li><kbd>Ctrl+Enter</kbd> - Send message</li>
+                        <li><kbd>Escape</kbd> - Clear input</li>
+                        <li><kbd>Ctrl+H</kbd> - Show help</li>
+                        <li><kbd>Ctrl+C</kbd> - Clear chat history</li>
+                    </ul>
+                    <h6><i class="fas fa-info-circle me-2"></i>Features:</h6>
+                    <ul>
+                        <li>💬 Real-time chat with role-based responses</li>
+                        <li>💾 Automatic message history saving</li>
+                        <li>🔄 Session persistence across page reloads</li>
+                        <li>📊 Performance monitoring and optimization</li>
+                        <li>🛡️ Input validation and sanitization</li>
+                        <li>🌐 Connection status monitoring</li>
+                        <li>🔍 Comprehensive error handling</li>
+                    </ul>
+                `;
+                
+                addMessage(helpContent, 'sarathi');
+            } catch (error) {
+                logError('showHelpDialog', error);
+            }
+        }
+        
+        // Search History Management
+        function updateSearchHistory() {
+            try {
+                const userSearches = messageHistory.filter(msg => msg.sender === 'user');
+                const historyContent = document.getElementById('historyContent');
+                const historyStats = document.getElementById('historyStats');
+                const totalSearches = document.getElementById('totalSearches');
+                const lastSearch = document.getElementById('lastSearch');
+                const sessionTime = document.getElementById('sessionTime');
+                
+                if (userSearches.length === 0) {
+                    historyContent.innerHTML = `
+                        <div class="history-empty">
+                            <i class="fas fa-search me-2"></i>No searches yet. Start asking medical questions to build your history!
+                        </div>
+                    `;
+                    historyStats.style.display = 'none';
+                } else {
+                    // Build history HTML
+                    let historyHTML = '';
+                    const recentSearches = userSearches.slice(-10).reverse(); // Show last 10 searches, newest first
+                    
+                    recentSearches.forEach((search, index) => {
+                        const date = new Date(search.timestamp);
+                        const timeStr = date.toLocaleString();
+                        const response = messageHistory.find(msg => msg.id === search.id + 1);
+                        const responsePreview = response ? response.text.substring(0, 100) + '...' : 'No response';
+                        
+                        historyHTML += `
+                            <div class="history-item">
+                                <div class="history-query">
+                                    <i class="fas fa-question-circle me-1"></i>${search.text}
+                                </div>
+                                <div class="history-details">
+                                    <i class="fas fa-clock me-1"></i>${timeStr}<br>
+                                    <i class="fas fa-reply me-1"></i>${responsePreview}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    historyContent.innerHTML = historyHTML;
+                    
+                    // Update stats
+                    totalSearches.textContent = userSearches.length;
+                    lastSearch.textContent = new Date(userSearches[userSearches.length - 1].timestamp).toLocaleString();
+                    
+                    // Calculate session time
+                    const sessionDuration = Date.now() - (sessionData.startTime ? new Date(sessionData.startTime).getTime() : Date.now());
+                    const sessionMinutes = Math.floor(sessionDuration / 60000);
+                    sessionTime.textContent = sessionMinutes + 'm';
+                    
+                    historyStats.style.display = 'flex';
+                }
+                
+                trackPerformance('update_search_history', { searchCount: userSearches.length });
+            } catch (error) {
+                logError('updateSearchHistory', error);
+            }
+        }
+        
+        function refreshSearchHistory() {
+            try {
+                updateSearchHistory();
+                addMessage('📋 Search history refreshed!', 'sarathi');
+                trackPerformance('refresh_search_history');
+            } catch (error) {
+                logError('refreshSearchHistory', error);
+                showErrorMessage('Failed to refresh search history.');
+            }
+        }
+        
+        function clearSearchHistory() {
+            try {
+                if (confirm('Are you sure you want to clear all search history? This action cannot be undone.')) {
+                    // Clear only user messages, keep system messages
+                    messageHistory = messageHistory.filter(msg => msg.sender !== 'user');
+                    saveToCache();
+                    updateSearchHistory();
+                    addMessage('🗑️ Search history cleared successfully!', 'sarathi');
+                    trackPerformance('clear_search_history');
+                }
+            } catch (error) {
+                logError('clearSearchHistory', error);
+                showErrorMessage('Failed to clear search history.');
+            }
+        }
+        
+        function exportSearchHistory() {
+            try {
+                const userSearches = messageHistory.filter(msg => msg.sender === 'user');
+                
+                if (userSearches.length === 0) {
+                    addMessage('📋 No search history to export.', 'sarathi');
+                    return;
+                }
+                
+                // Create export data
+                const exportData = {
+                    exportDate: new Date().toISOString(),
+                    sessionId: sessionData.sessionId,
+                    totalSearches: userSearches.length,
+                    sessionDuration: Date.now() - (sessionData.startTime ? new Date(sessionData.startTime).getTime() : Date.now()),
+                    searches: userSearches.map(search => {
+                        const response = messageHistory.find(msg => msg.id === search.id + 1);
+                        return {
+                            query: search.text,
+                            timestamp: search.timestamp,
+                            response: response ? response.text : 'No response available',
+                            role: search.role
+                        };
+                    })
+                };
+                
+                // Create and download file
+                const dataStr = JSON.stringify(exportData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `sarathi_search_history_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                addMessage('📋 Search history exported successfully!', 'sarathi');
+                trackPerformance('export_search_history', { searchCount: userSearches.length });
+            } catch (error) {
+                logError('exportSearchHistory', error);
+                showErrorMessage('Failed to export search history.');
+            }
+        }
+        
+        // Clear chat history
+        function clearChatHistory() {
+            try {
+                messageHistory = [];
+                saveToCache();
+                
+                const chatMessages = document.getElementById('sarathiMessages');
+                chatMessages.innerHTML = '';
+                
+                addMessage('Chat history cleared. Starting fresh conversation!', 'sarathi');
+                trackPerformance('clear_chat_history');
+            } catch (error) {
+                logError('clearChatHistory', error);
+                showErrorMessage('Failed to clear chat history.');
+            }
+        }
+    </script>
+    
+    <!-- Enhanced Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-brand">
+                        <h5 class="footer-title">
+                            <i class="fas fa-pills me-2"></i>MediRec
+                        </h5>
+                        <p class="footer-description">Advanced AI-powered healthcare platform providing personalized medical consultations and drug recommendations.</p>
+                        <div class="social-links mt-3">
+                            <a href="https://facebook.com/medirec" target="_blank" class="social-link" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://twitter.com/medirec" target="_blank" class="social-link" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="https://linkedin.com/company/medirec" target="_blank" class="social-link" title="LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://instagram.com/medirec" target="_blank" class="social-link" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="https://youtube.com/medirec" target="_blank" class="social-link" title="YouTube">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h6 class="footer-title">Quick Access</h6>
+                    <ul class="footer-links">
+                        <li><a href="/" class="footer-link-item"><i class="fas fa-home me-2"></i>Dashboard</a></li>
+                        <li><a href="/patient/login" class="footer-link-item"><i class="fas fa-user-injured me-2"></i>Patient Portal</a></li>
+                        <li><a href="/patient/login" class="footer-link-item"><i class="fas fa-user-shield me-2"></i>Staff Portal</a></li>
+                        <li><a href="/patient/register" class="footer-link-item"><i class="fas fa-user-plus me-2"></i>Register</a></li>
+                        <li><a href="/sarathi" class="footer-link-item"><i class="fas fa-user-md me-2"></i>AI Doctor</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title">Our Services</h6>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-capsules me-2"></i>Drug Recommendations</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-comments me-2"></i>AI Consultation</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-pills me-2"></i>Medication Guide</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-user-md me-2"></i>Health Tips</a></li>
+                        <li><a href="#" class="footer-link-item"><i class="fas fa-phone-alt me-2"></i>24/7 Support</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title">Contact Us</h6>
+                    
+                    <!-- Quick Contact Info -->
+                    <ul class="footer-contact mb-4">
+                        <li class="contact-item">
+                            <i class="fas fa-envelope me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Email</span>
+                                <a href="mailto:support@medirec.com" class="contact-value">support@medirec.com</a>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-phone me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Phone</span>
+                                <a href="tel:1-800-MEDIREC" class="contact-value">1-800-MEDIREC</a>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-clock me-3"></i>
+                            <div class="contact-info">
+                                <span class="contact-label">Hours</span>
+                                <span class="contact-value">24/7 Support</span>
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <!-- Quick Contact Form -->
+                    <div class="quick-contact-form">
+                        <p class="contact-form-text">Send us a message</p>
+                        <form id="quickContactForm" class="contact-form">
+                            <div class="mb-2">
+                                <input type="text" class="form-control form-control-sm" id="contactName" placeholder="Your Name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="email" class="form-control form-control-sm" id="contactEmail" placeholder="Your Email" required>
+                            </div>
+                            <div class="mb-2">
+                                <textarea class="form-control form-control-sm" id="contactMessage" rows="2" placeholder="Your Message" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-paper-plane me-1"></i>Send Message
+                            </button>
+                            <div class="contact-feedback mt-2" id="contactFeedback"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="copyright mb-0">&copy; 2026 MediRec Healthcare System. All rights reserved.</p>
+                        <div class="footer-bottom-links">
+                            <a href="#" class="footer-bottom-link">Privacy Policy</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Terms of Service</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Cookie Policy</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link">Medical Disclaimer</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="footer-bottom-links">
+                            <a href="#" class="footer-bottom-link" title="Version">v3.0</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link" title="API Status">System Status</a>
+                            <span class="separator">|</span>
+                            <a href="#" class="footer-bottom-link" title="Documentation">Developers</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Footer Functionality Script -->
+    <script>
+        // Quick Contact Form Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const quickContactForm = document.getElementById('quickContactForm');
+            const contactFeedback = document.getElementById('contactFeedback');
+            
+            if (quickContactForm) {
+                quickContactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const name = document.getElementById('contactName').value.trim();
+                    const email = document.getElementById('contactEmail').value.trim();
+                    const message = document.getElementById('contactMessage').value.trim();
+                    
+                    // Validation
+                    if (!name || !email || !message) {
+                        showContactFeedback('Please fill in all fields', 'error');
+                        return;
+                    }
+                    
+                    if (!isValidEmail(email)) {
+                        showContactFeedback('Please enter a valid email address', 'error');
+                        return;
+                    }
+                    
+                    if (message.length < 10) {
+                        showContactFeedback('Message must be at least 10 characters long', 'error');
+                        return;
+                    }
+                    
+                    // Show sending status
+                    showContactFeedback('Sending message...', 'info');
+                    const submitBtn = quickContactForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending...';
+                    submitBtn.disabled = true;
+                    
+                    // Simulate sending message
+                    setTimeout(function() {
+                        showContactFeedback('Message sent successfully! We\'ll get back to you within 24 hours.', 'success');
+                        quickContactForm.reset();
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Store in localStorage for demo purposes
+                        const messages = JSON.parse(localStorage.getItem('contact_messages') || '[]');
+                        messages.push({
+                            name: name,
+                            email: email,
+                            message: message,
+                            date: new Date().toISOString(),
+                            status: 'pending'
+                        });
+                        localStorage.setItem('contact_messages', JSON.stringify(messages));
+                        
+                        // Show notification
+                        showNotification('Contact Message', `Thank you ${name}! Your message has been sent successfully.`, 'success');
+                    }, 2000);
+                });
+            }
+            
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            function showContactFeedback(message, type) {
+                if (!contactFeedback) return;
+                
+                contactFeedback.innerHTML = `
+                    <div class="alert alert-${type === 'error' ? 'danger' : type === 'info' ? 'info' : 'success'} alert-sm py-2 px-3" role="alert">
+                        <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'info' ? 'info-circle' : 'check-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                `;
+                
+                // Auto-hide messages after 5 seconds
+                if (type === 'success' || type === 'info') {
+                    setTimeout(function() {
+                        contactFeedback.innerHTML = '';
+                    }, 5000);
+                }
+            }
+            
+            function showNotification(title, message, type) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <h6 class="notification-title">${title}</h6>
+                        <p class="notification-message">${message}</p>
+                    </div>
+                    <button class="notification-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                // Add to page
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(function() {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+            
+            // Footer Link Enhancements
+            const footerLinks = document.querySelectorAll('.footer-link-item, .footer-bottom-link');
+            footerLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Add loading effect for external links
+                    if (this.href.includes('#') && !this.href.includes('javascript')) {
+                        e.preventDefault();
+                        const linkText = this.textContent.trim();
+                        showNotification('Navigation', `${linkText} feature is coming soon!`, 'info');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

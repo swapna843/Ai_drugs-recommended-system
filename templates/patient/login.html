@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Login - Drug Recommender</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .login-body {
+            padding: 2.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .feature-badge {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem 0;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-pills fa-3x mb-3"></i>
+                <h3 class="mb-0">Patient Portal</h3>
+                <p class="mb-0 opacity-75">Access your health dashboard</p>
+            </div>
+            
+            <div class="login-body">
+                <!-- Sarathi Login Tip at Top -->
+                <div class="alert alert-info alert-dismissible fade show mb-4" role="alert" style="background: linear-gradient(135deg, #e3f2fd, #f3e5f5); border: 1px solid #2196f3; border-radius: 12px;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-user-tie fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 text-primary">
+                                <i class="fas fa-lightbulb me-2"></i>Sarathi Login Tip 💡
+                            </h6>
+                            <p class="mb-0 small text-dark">
+                                <strong>💡 Smart Login Tip:</strong> Check "Remember me" to save your login for 30 days! 
+                                <span class="text-muted">• Use Chrome password manager • Save credentials securely</span>
+                            </p>
+                        </div>
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" action="{{ url_for('patient_login') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user me-2"></i>Username
+                        </label>
+                        {{ form.username(class="form-control form-control-lg", placeholder="Enter your username") }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.username.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <div class="input-group">
+                            {{ form.password(class="form-control form-control-lg", placeholder="Enter your password", id="password") }}
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-left: none;">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.password.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me for 30 days
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary btn-login">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </button>
+                        <a href="{{ url_for('patient_register') }}" class="text-decoration-none fw-bold patient-link" style="color: #48bb78 !important; font-weight: 700 !important;"><i class="fas fa-user-plus me-2"></i>Register</a>
+                    </div>
+                </form>
+                
+                <div class="text-center">
+                    <small class="text-muted">
+                        Need help? <a href="#" onclick="openSarathi()" class="text-decoration-none">Chat with Sarathi</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sarathi Floating Widget -->
+    <div class="sarathi-float" onclick="openSarathi()" title="Chat with Sarathi - Your Login Assistant">
+        <i class="fas fa-user-tie"></i>
+    </div>
+    
+    <!-- Sarathi Login Help Modal -->
+    <div class="modal fade" id="sarathiLoginModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-tie me-2"></i>
+                        Sarathi - Your Login Assistant
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <div class="sarathi-avatar mx-auto mb-3">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h4>Namaste! I'm Sarathi 🙏</h4>
+                        <p class="text-muted">I'm here to help you with the login process</p>
+                        <small>AI-Powered Health Analysis</small>
+                    </div>
+                    <div class="feature-badge text-center">
+                        <i class="fas fa-database me-2 text-success"></i>
+                        <small>10,000+ Medications Database</small>
+                    </div>
+                    <div class="feature-badge text-center">
+                        <i class="fas fa-user-md me-2 text-info"></i>
+                        <small>Professional Medical Support</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function openSarathi() {
+        // Show login help modal first
+        var modal = new bootstrap.Modal(document.getElementById('sarathiLoginModal'));
+        modal.show();
+    }
+
+    function openFullSarathi() {
+        // Close modal and open full Sarathi chat
+        bootstrap.Modal.getInstance(document.getElementById('sarathiLoginModal')).hide();
+        window.open('/sarathi', '_blank');
+    }
+
+    function showLoginHelp() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiLoginModal')).hide();
+        
+        // Create help overlay
+        const helpOverlay = document.createElement('div');
+        helpOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+        helpOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        helpOverlay.style.zIndex = '9999';
+        
+        helpOverlay.innerHTML = `
+            <div class="bg-white rounded-3 p-4 m-3" style="max-width: 500px;">
+                <h5 class="text-primary mb-3"><i class="fas fa-sign-in-alt me-2"></i>Login Help</h5>
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Login Instructions:</h6>
+                    <ol class="mb-0">
+                        <li>Enter your registered username</li>
+                        <li>Enter your password</li>
+                        <li>Click "Login" to access your dashboard</li>
+                        <li>Check "Remember me" for convenience</li>
+                    </ol>
+                </div>
+                
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-save me-2"></i>💡 Smart Login Tips - Save Your Credentials!</h6>
+                    <p><strong>Never forget your username and password again!</strong></p>
+                    <ul class="mb-0">
+                        <li>🔐 <strong>Use "Remember me" checkbox</strong> - Auto-saves for 30 days</li>
+                        <li>🌐 <strong>Save in Google Chrome</strong> - Click "Save Password" when Chrome prompts</li>
+                        <li>🔑 <strong>Use Password Manager</strong> - Google Password Manager, LastPass, 1Password</li>
+                        <li>📱 <strong>Mobile Auto-fill</strong> - Enable auto-fill in your phone settings</li>
+                        <li>📧 <strong>Email Credentials</strong> - Send login details to your email</li>
+                        <li>📝 <strong>Write Down Safely</strong> - Keep a secure backup notebook</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Trouble Logging In?</h6>
+                    <ul class="mb-0">
+                        <li>🔑 <strong>Forgot password?</strong> <a href="/forgot-password">Reset here</a></li>
+                        <li>👤 <strong>Forgot username?</strong> <a href="/forgot-username">Find here</a></li>
+                        <li>🆕 <strong>New user?</strong> <a href="/patient/register">Register here</a></li>
+                        <li>🔒 <strong>Account locked?</strong> <a href="/unlock-account">Unlock here</a></li>
+                        <li>🌐 <strong>Browser issues?</strong> Try Chrome, Firefox, or Edge</li>
+                        <li>📱 <strong>Mobile app?</strong> Download MediRec mobile app</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-primary">
+                    <h6><i class="fas fa-rocket me-2"></i>🚀 Additional Login Features</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>⚡ Quick Access Options:</strong>
+                            <ul class="mb-0">
+                                <li>🔗 Social login (Google, Facebook)</li>
+                                <li>👆 Face ID / Fingerprint login</li>
+                                <li>📱 SMS one-time password</li>
+                                <li>🔐 Two-factor authentication</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>🛡️ Security Features:</strong>
+                            <ul class="mb-0">
+                                <li>📍 Login location tracking</li>
+                                <li>⏰ Login time notifications</li>
+                                <li>🔔 Suspicious activity alerts</li>
+                                <li>📊 Login history dashboard</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>💡 Pro Login Tips</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>🏠 For Home Users:</strong>
+                            <ul class="mb-0">
+                                <li>🖥️ Use desktop for best experience</li>
+                                <li>🌐 Save passwords in browser</li>
+                                <li>📧 Set up email notifications</li>
+                                <li>📱 Install mobile app</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>💼 For Office Users:</strong>
+                            <ul class="mb-0">
+                                <li>🔒 Use private browsing mode</li>
+                                <li>📋 Don't save on shared computers</li>
+                                <li>🚪 Always logout completely</li>
+                                <li>📧 Use work email for recovery</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button onclick="openFullSarathi(); this.closest('.position-fixed').remove();" class="btn btn-primary">
+                        Chat with Sarathi
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(helpOverlay);
+        
+        // Click outside to close
+        helpOverlay.addEventListener('click', function(e) {
+            if (e.target === helpOverlay) {
+                helpOverlay.remove();
+            }
+        });
+    }
+
+    function showRegistrationHelp() {
+        bootstrap.Modal.getInstance(document.getElementById('sarathiLoginModal')).hide();
+        
+        // Create registration help overlay
+        const regHelpOverlay = document.createElement('div');
+        regHelpOverlay.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center';
+        regHelpOverlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        regHelpOverlay.style.zIndex = '9999';
+        
+        regHelpOverlay.innerHTML = `
+            <div class="bg-white rounded-3 p-4 m-3" style="max-width: 500px;">
+                <h5 class="text-success mb-3"><i class="fas fa-user-plus me-2"></i>Registration Help</h5>
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-info-circle me-2"></i>Registration Steps:</h6>
+                    <ol class="mb-0">
+                        <li>Click "Register" below the login form</li>
+                        <li>Fill in your personal information</li>
+                        <li>Add your medical history and conditions</li>
+                        <li>Create a secure password</li>
+                        <li>Verify your email address</li>
+                        <li>Access your dashboard immediately</li>
+                    </ol>
+                </div>
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Registration Tips:</h6>
+                    <ul class="mb-0">
+                        <li>Use a strong, unique password</li>
+                        <li>Provide accurate medical information</li>
+                        <li>Keep your contact information updated</li>
+                        <li>Review terms and conditions carefully</li>
+                    </ul>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button onclick="this.closest('.position-fixed').remove()" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button onclick="window.open('/patient_register', '_blank'); this.closest('.position-fixed').remove();" class="btn btn-success">
+                        Register Now
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(regHelpOverlay);
+        
+        // Click outside to close
+        regHelpOverlay.addEventListener('click', function(e) {
+            if (e.target === regHelpOverlay) {
+                regHelpOverlay.remove();
+            }
+        });
+    }
+
+    // Show Sarathi introduction after 3 seconds on login page
+    setTimeout(function() {
+        if (!localStorage.getItem('sarathiLoginHelpShown')) {
+            openSarathi();
+            localStorage.setItem('sarathiLoginHelpShown', 'true');
+        }
+    }, 3000);
+
+    // Add keyboard shortcut for Sarathi (Ctrl+Shift+L)
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'L') {
+            e.preventDefault();
+            openSarathi();
+        }
+    });
+
+    // Add form validation assistance
+    document.addEventListener('DOMContentLoaded', function() {
+        const usernameInput = document.querySelector('input[name="username"]');
+        const passwordInput = document.querySelector('input[name="password"]');
+        const loginForm = document.querySelector('form');
+        const togglePassword = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        // Password visibility toggle
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Toggle eye icon
+                if (type === 'text') {
+                    eyeIcon.classList.remove('fa-eye');
+                    eyeIcon.classList.add('fa-eye-slash');
+                } else {
+                    eyeIcon.classList.remove('fa-eye-slash');
+                    eyeIcon.classList.add('fa-eye');
+                }
+            });
+        }
+        
+        // Basic form validation without Sarathi tips
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                if (!usernameInput.value || !passwordInput.value) {
+                    e.preventDefault();
+                    // Show basic browser alert instead of Sarathi tip
+                    alert('Please enter both username and password to login');
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>
